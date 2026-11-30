@@ -20,6 +20,7 @@ jobs:
             scripts:
               - 'scripts/figma-fse/**'
               - 'scripts/canva-fse/**'
+              - 'scripts/check-prerequisites.sh'
             tests:
               - 'tests/**'
             pipeline-pkg:
@@ -56,6 +57,9 @@ jobs:
 
       - name: Run Canva-to-FSE pipeline tests
         run: ./tests/libs/bats-core/bin/bats tests/canva-fse/
+
+      - name: Run prerequisites check tests
+        run: ./tests/libs/bats-core/bin/bats tests/unit/check-prerequisites.bats
 
   test-indesign-pkg:
     needs: check-paths

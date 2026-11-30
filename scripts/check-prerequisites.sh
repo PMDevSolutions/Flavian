@@ -77,9 +77,14 @@ version_gte() {
     [ "$(printf '%s\n' "$v2" "$v1" | sort -V | head -n1)" = "$v2" ]
 }
 
-# Extract version number from various formats
+# Extract the first version number from text given as an argument or, with no
+# argument, on stdin (every check pipes `<tool> --version` into this).
 extract_version() {
-    echo "$1" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1
+    if [ $# -gt 0 ]; then
+        printf '%s\n' "$1"
+    else
+        cat
+    fi | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1
 }
 
 # Check Git
@@ -90,22 +95,22 @@ check_git() {
         if [ -n "$version" ]; then
             if version_gte "$version" "$MIN_GIT_VERSION"; then
                 print_pass "Git $version (minimum: $MIN_GIT_VERSION)"
-                ((REQUIRED_PASS++))
+                REQUIRED_PASS=$((REQUIRED_PASS + 1))
                 return 0
             else
                 print_fail "Git $version (minimum: $MIN_GIT_VERSION required)"
-                ((REQUIRED_FAIL++))
+                REQUIRED_FAIL=$((REQUIRED_FAIL + 1))
                 return 1
             fi
         else
             print_fail "Git installed but version could not be determined"
-            ((REQUIRED_FAIL++))
+            REQUIRED_FAIL=$((REQUIRED_FAIL + 1))
             return 1
         fi
     else
         print_fail "Git not installed"
         echo "       Install: https://git-scm.com/downloads"
-        ((REQUIRED_FAIL++))
+        REQUIRED_FAIL=$((REQUIRED_FAIL + 1))
         return 1
     fi
 }
@@ -119,23 +124,23 @@ check_docker() {
             # Check if daemon is running
             if docker info &> /dev/null; then
                 print_pass "Docker $version (daemon running)"
-                ((REQUIRED_PASS++))
+                REQUIRED_PASS=$((REQUIRED_PASS + 1))
                 return 0
             else
                 print_fail "Docker $version installed but daemon not running"
                 echo "       Start Docker Desktop and try again"
-                ((REQUIRED_FAIL++))
+                REQUIRED_FAIL=$((REQUIRED_FAIL + 1))
                 return 1
             fi
         else
             print_fail "Docker installed but version could not be determined"
-            ((REQUIRED_FAIL++))
+            REQUIRED_FAIL=$((REQUIRED_FAIL + 1))
             return 1
         fi
     else
         print_fail "Docker not installed"
         echo "       Install: https://docs.docker.com/desktop/"
-        ((REQUIRED_FAIL++))
+        REQUIRED_FAIL=$((REQUIRED_FAIL + 1))
         return 1
     fi
 }
@@ -150,13 +155,13 @@ check_claude() {
         else
             print_pass "Claude Code installed"
         fi
-        ((REQUIRED_PASS++))
+        REQUIRED_PASS=$((REQUIRED_PASS + 1))
         return 0
     else
         print_fail "Claude Code not installed"
         echo "       Install: npm install -g @anthropic-ai/claude-code"
         echo "       Or visit: https://claude.ai/code"
-        ((REQUIRED_FAIL++))
+        REQUIRED_FAIL=$((REQUIRED_FAIL + 1))
         return 1
     fi
 }
@@ -170,19 +175,27 @@ check_gh() {
             # Check authentication
             if gh auth status &> /dev/null; then
                 local user
-                user=$(gh auth status 2>&1 | grep -oP 'Logged in to github.com account \K\w+' || gh auth status 2>&1 | grep -oP 'account \K\w+' || echo "authenticated")
-                print_pass "GitHub CLI $version (logged in as $user)"
+                # gh 2.40+ prints "Logged in to <host> account <user>", older
+                # releases "Logged in to <host> as <user>".
+                user=$(gh auth status 2>&1 | sed -n \
+                    -e 's/.*Logged in to [^ ]* account \([^ ]*\).*/\1/p' \
+                    -e 's/.*Logged in to [^ ]* as \([^ ]*\).*/\1/p' | head -1)
+                if [ -n "$user" ]; then
+                    print_pass "GitHub CLI $version (logged in as $user)"
+                else
+                    print_pass "GitHub CLI $version (authenticated)"
+                fi
             else
                 print_pass "GitHub CLI $version (not authenticated)"
                 echo "       Run 'gh auth login' to authenticate"
             fi
-            ((OPTIONAL_PASS++))
+            OPTIONAL_PASS=$((OPTIONAL_PASS + 1))
             return 0
         fi
     fi
     print_skip "GitHub CLI not installed"
     echo "       Install: https://cli.github.com/"
-    ((OPTIONAL_SKIP++))
+    OPTIONAL_SKIP=$((OPTIONAL_SKIP + 1))
     return 0
 }
 
@@ -193,13 +206,13 @@ check_wpcli() {
         version=$(wp --version 2>&1 | extract_version)
         if [ -n "$version" ]; then
             print_pass "WP-CLI $version"
-            ((OPTIONAL_PASS++))
+            OPTIONAL_PASS=$((OPTIONAL_PASS + 1))
             return 0
         fi
     fi
     print_skip "WP-CLI not installed (Docker includes it internally)"
     echo "       Install: https://wp-cli.org/#installing"
-    ((OPTIONAL_SKIP++))
+    OPTIONAL_SKIP=$((OPTIONAL_SKIP + 1))
     return 0
 }
 
@@ -214,13 +227,13 @@ check_node() {
             else
                 print_pass "Node.js $version (below recommended $MIN_NODE_VERSION)"
             fi
-            ((OPTIONAL_PASS++))
+            OPTIONAL_PASS=$((OPTIONAL_PASS + 1))
             return 0
         fi
     fi
     print_skip "Node.js not installed"
     echo "       Install: https://nodejs.org/"
-    ((OPTIONAL_SKIP++))
+    OPTIONAL_SKIP=$((OPTIONAL_SKIP + 1))
     return 0
 }
 
@@ -231,13 +244,13 @@ check_php() {
         version=$(php --version 2>&1 | extract_version)
         if [ -n "$version" ]; then
             print_pass "PHP $version"
-            ((OPTIONAL_PASS++))
+            OPTIONAL_PASS=$((OPTIONAL_PASS + 1))
             return 0
         fi
     fi
     print_skip "PHP not installed (Docker provides PHP internally)"
     echo "       Install: https://www.php.net/downloads"
-    ((OPTIONAL_SKIP++))
+    OPTIONAL_SKIP=$((OPTIONAL_SKIP + 1))
     return 0
 }
 
@@ -248,13 +261,13 @@ check_composer() {
         version=$(composer --version 2>&1 | extract_version)
         if [ -n "$version" ]; then
             print_pass "Composer $version"
-            ((OPTIONAL_PASS++))
+            OPTIONAL_PASS=$((OPTIONAL_PASS + 1))
             return 0
         fi
     fi
     print_skip "Composer not installed"
     echo "       Install: https://getcomposer.org/download/"
-    ((OPTIONAL_SKIP++))
+    OPTIONAL_SKIP=$((OPTIONAL_SKIP + 1))
     return 0
 }
 
@@ -282,15 +295,15 @@ check_ram() {
 
     if [ "$ram_gb" -ge "$MIN_RAM_GB" ]; then
         print_pass "RAM: ${ram_gb} GB (minimum: ${MIN_RAM_GB} GB)"
-        ((SYSTEM_PASS++))
+        SYSTEM_PASS=$((SYSTEM_PASS + 1))
         return 0
     elif [ "$ram_gb" -gt 0 ]; then
         print_fail "RAM: ${ram_gb} GB (minimum: ${MIN_RAM_GB} GB required)"
-        ((SYSTEM_FAIL++))
+        SYSTEM_FAIL=$((SYSTEM_FAIL + 1))
         return 1
     else
         print_info "RAM: Could not detect (minimum: ${MIN_RAM_GB} GB)"
-        ((SYSTEM_PASS++))  # Don't fail on detection issues
+        SYSTEM_PASS=$((SYSTEM_PASS + 1))  # Don't fail on detection issues
         return 0
     fi
 }
@@ -316,15 +329,15 @@ check_disk() {
 
     if [ "$disk_free_gb" -ge "$MIN_DISK_GB" ]; then
         print_pass "Disk: ${disk_free_gb} GB free (minimum: ${MIN_DISK_GB} GB)"
-        ((SYSTEM_PASS++))
+        SYSTEM_PASS=$((SYSTEM_PASS + 1))
         return 0
     elif [ "$disk_free_gb" -gt 0 ]; then
         print_fail "Disk: ${disk_free_gb} GB free (minimum: ${MIN_DISK_GB} GB required)"
-        ((SYSTEM_FAIL++))
+        SYSTEM_FAIL=$((SYSTEM_FAIL + 1))
         return 1
     else
         print_info "Disk: Could not detect (minimum: ${MIN_DISK_GB} GB)"
-        ((SYSTEM_PASS++))
+        SYSTEM_PASS=$((SYSTEM_PASS + 1))
         return 0
     fi
 }
@@ -360,11 +373,11 @@ check_os() {
 
     if [ "$supported" = true ]; then
         print_pass "OS: $os_name (supported)"
-        ((SYSTEM_PASS++))
+        SYSTEM_PASS=$((SYSTEM_PASS + 1))
         return 0
     else
         print_fail "OS: $os_name (may not be fully supported)"
-        ((SYSTEM_FAIL++))
+        SYSTEM_FAIL=$((SYSTEM_FAIL + 1))
         return 1
     fi
 }
@@ -374,26 +387,29 @@ main() {
     echo ""
     echo -e "${CYAN}=== Prerequisites Check ===${NC}"
 
+    # Each check records its own result in the counters. `|| true` keeps a
+    # failing check from ending the run under `set -e`, so the report always
+    # reaches the summary.
     print_header "REQUIRED SOFTWARE"
-    check_git
-    check_docker
-    check_claude
+    check_git || true
+    check_docker || true
+    check_claude || true
 
     print_header "REQUIRED ACCOUNTS"
     print_info "Figma Dev Mode - Manual verification required"
     echo "       Open Figma > Press Shift+D > Dev Mode panel should appear"
-    check_gh
+    check_gh || true
 
     print_header "OPTIONAL SOFTWARE"
-    check_wpcli
-    check_node
-    check_php
-    check_composer
+    check_wpcli || true
+    check_node || true
+    check_php || true
+    check_composer || true
 
     print_header "SYSTEM REQUIREMENTS"
-    check_ram
-    check_disk
-    check_os
+    check_ram || true
+    check_disk || true
+    check_os || true
 
     # Summary
     echo ""

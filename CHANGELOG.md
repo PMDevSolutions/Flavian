@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.5](https://github.com/PMDevSolutions/Flavian/compare/v2.2.4...v2.2.5) (2026-11-30)
+
+
+### Fixed
+
+* **scripts:** make check-prerequisites.sh read versions and finish its report ([050dc50](https://github.com/PMDevSolutions/Flavian/commit/050dc50a5337becbe294190569d816314bd06c69))
+* **scripts:** make check-prerequisites.sh read versions and finish its report ([a493373](https://github.com/PMDevSolutions/Flavian/commit/a493373c7073ad8743f501520558151ba8029f32)), closes [#207](https://github.com/PMDevSolutions/Flavian/issues/207)
+
 ## [2.2.4](https://github.com/PMDevSolutions/Flavian/compare/v2.2.3...v2.2.4) (2026-11-27)
 
 

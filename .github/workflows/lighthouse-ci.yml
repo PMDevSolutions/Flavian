@@ -84,9 +84,15 @@ jobs:
                  --skip-email \
                  --allow-root
 
+      # WC_VERSION is named so a WooCommerce release cannot change what this job
+      # measures (issue #230). Keep it the same in lighthouse-ci.yml and
+      # visual-regression.yml. To move it: change both, and in the same pull
+      # request re-check the cart script budget in lighthouserc.json and the
+      # visual baselines. 11.4.1 was the newest release on 2026-12-20.
       - name: Install WooCommerce (no sample data)
         env:
           WC_INSTALL_SAMPLE_DATA: "false"
+          WC_VERSION: "11.4.1"
         run: docker compose --profile woocommerce up --exit-code-from woocommerce-installer woocommerce-installer
 
       - name: Seed deterministic content

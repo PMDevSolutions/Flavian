@@ -140,10 +140,11 @@ describe('golden theme deploys to WordPress and renders cleanly', { skip: reacha
 			run('bash', ['scripts/canva-fse/validate-pattern-architecture.sh', `themes/${THEME_SLUG}/templates/${tmpl}`]);
 		}
 
-		// Advisory only: the block-markup validator is run with `|| true` in this
-		// repo's theme-validation.yml because its balance heuristic miscounts
-		// self-closing core blocks with hyphenated names (site-title,
-		// template-part, post-title, …). Surface its output, but don't gate on it.
+		// Advisory only here: the validator runs in hook mode, which always exits
+		// 0. Its old balance heuristic miscounted self-closing blocks with
+		// hyphenated names (site-title, template-part, post-title, …); that is
+		// fixed (#225) and theme-validation.yml now gates committed themes with
+		// --strict. Surface its output for this generated theme, but don't gate.
 		for (const file of ['templates/front-page.html', 'parts/header.html', 'parts/footer.html', 'patterns/hero.php']) {
 			const out = run('bash', ['-lc',
 				`echo '{"tool_input":{"file_path":"themes/${THEME_SLUG}/${file}"}}' | bash scripts/block-markup-validator/validate-block-markup.sh 2>&1 || true`]);

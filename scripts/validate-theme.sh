@@ -195,8 +195,9 @@ if [ -f "$PROJECT_ROOT/scripts/block-markup-validator/validate-block-markup.sh" 
     if [ -n "$TEMPLATE_FILES" ]; then
         for f in $TEMPLATE_FILES; do
             EXIT_CODE=0
-            RESULT=$(echo "{\"tool_input\":{\"file_path\":\"$f\"}}" | "$PROJECT_ROOT/scripts/block-markup-validator/validate-block-markup.sh" 2>&1) || EXIT_CODE=$?
-            if [ $EXIT_CODE -eq 2 ]; then
+            RESULT=$("$PROJECT_ROOT/scripts/block-markup-validator/validate-block-markup.sh" --strict "$f" 2>&1) || EXIT_CODE=$?
+            if [ $EXIT_CODE -ne 0 ]; then
+                echo "$RESULT"
                 MARKUP_ISSUES=$((MARKUP_ISSUES + 1))
                 check_fail "Block markup issue in $(basename "$f")"
             fi
@@ -221,9 +222,12 @@ if [ -f "$PROJECT_ROOT/scripts/theme-token-auditor/audit-tokens.sh" ]; then
     ALL_FILES=$(find "$THEME_DIR" \( -name "*.php" -o -name "*.css" -o -name "*.html" \) -not -path "*/node_modules/*" 2>/dev/null)
     if [ -n "$ALL_FILES" ]; then
         for f in $ALL_FILES; do
+            # The auditor reads .html and .php only; a stylesheet is where values live.
+            case "$f" in *.css) continue ;; esac
             EXIT_CODE=0
-            RESULT=$(echo "{\"tool_input\":{\"file_path\":\"$f\"}}" | "$PROJECT_ROOT/scripts/theme-token-auditor/audit-tokens.sh" 2>&1) || EXIT_CODE=$?
-            if [ $EXIT_CODE -eq 2 ]; then
+            RESULT=$("$PROJECT_ROOT/scripts/theme-token-auditor/audit-tokens.sh" --strict "$f" 2>&1) || EXIT_CODE=$?
+            if [ $EXIT_CODE -ne 0 ]; then
+                echo "$RESULT"
                 TOKEN_ISSUES=$((TOKEN_ISSUES + 1))
                 check_warn "Hardcoded token in $(basename "$f")"
             fi

@@ -12,6 +12,7 @@
 #
 # Usage:
 #   ./scripts/wordpress-install/setup-woocommerce.sh [--no-sample]
+#                                                    [--wc-version 11.4.1]
 #                                                    [--theme flavian-shop|none]
 #                                                    [--currency USD]
 #                                                    [--country US:CA]
@@ -27,12 +28,17 @@ NO_SAMPLE=false
 ACTIVATE_THEME="flavian-shop"
 CURRENCY="USD"
 COUNTRY="US:CA"
+# Empty installs the newest WooCommerce release. CI names a version (WC_VERSION)
+# so a WooCommerce release cannot change what the visual and Lighthouse gates
+# measure (issue #230).
+WC_VERSION="${WC_VERSION:-}"
 
 usage() {
   cat <<EOF
 Usage: $(basename "$0") [options]
 
   --no-sample             skip the sample-products import
+  --wc-version X.Y.Z      WooCommerce version to install (default: \$WC_VERSION, else newest)
   --theme NAME|none       theme to activate after WC install (default: flavian-shop)
   --currency CODE         WC currency code (default: USD)
   --country CODE[:STATE]  WC base country/state (default: US:CA)
@@ -42,6 +48,7 @@ EOF
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --no-sample) NO_SAMPLE=true; shift ;;
+    --wc-version) WC_VERSION="$2"; shift 2 ;;
     --theme) ACTIVATE_THEME="$2"; shift 2 ;;
     --currency) CURRENCY="$2"; shift 2 ;;
     --country) COUNTRY="$2"; shift 2 ;;
@@ -93,10 +100,25 @@ if ! wp_in_container core is-installed >/dev/null 2>&1; then
 fi
 
 # 1. Install + activate WooCommerce ------------------------------------------
+if [[ -n "$WC_VERSION" && ! "$WC_VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}(-[A-Za-z0-9.]+)?$ ]]; then
+  echo "Invalid WooCommerce version: $WC_VERSION (expected e.g. 11.4.1)" >&2
+  exit 2
+fi
+
 if wp_in_container plugin is-installed woocommerce >/dev/null 2>&1; then
-  log "WooCommerce already installed — skipping plugin install"
+  INSTALLED_WC="$(wp_in_container plugin get woocommerce --field=version 2>/dev/null | tr -d '[:space:]')"
+  if [[ -n "$WC_VERSION" && "$INSTALLED_WC" != "$WC_VERSION" ]]; then
+    # A pin that is not what runs would make the gates measure something else.
+    echo "WooCommerce $INSTALLED_WC is installed, but $WC_VERSION was asked for." >&2
+    echo "Remove it first (wp plugin uninstall woocommerce --deactivate) or drop the pin." >&2
+    exit 1
+  fi
+  log "WooCommerce ${INSTALLED_WC:-(unknown version)} already installed — skipping plugin install"
+elif [[ -n "$WC_VERSION" ]]; then
+  log "Installing WooCommerce $WC_VERSION"
+  wp_in_container plugin install woocommerce --version="$WC_VERSION" --activate
 else
-  log "Installing WooCommerce"
+  log "Installing WooCommerce (newest release)"
   wp_in_container plugin install woocommerce --activate
 fi
 

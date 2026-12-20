@@ -88,7 +88,7 @@ jobs:
       # CORS only mirrors the configured origin, the users route is hardened away,
       # and nothing logs a PHP fatal. Fails the PR on regression.
       - name: Run headless smoke test
-        run: node --test tests/headless-e2e/*.test.mjs
+        run: node scripts/run-node-tests.mjs "tests/headless-e2e/*.test.mjs"
 
   # Stable required check: always runs so branch protection can require
   # "headless-e2e status" without blocking PRs that don't touch headless paths

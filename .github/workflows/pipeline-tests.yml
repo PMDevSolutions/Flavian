@@ -89,7 +89,7 @@ jobs:
         run: node scripts/indesign-fse/smoke-test.mjs
 
       - name: Run InDesign fixture tests (.idml + PDF → FSE theme)
-        run: node --test tests/fixtures/indesign/fixtures.test.mjs
+        run: node scripts/run-node-tests.mjs tests/fixtures/indesign/fixtures.test.mjs
 
   test-status:
     runs-on: ubuntu-latest

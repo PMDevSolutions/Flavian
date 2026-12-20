@@ -80,6 +80,8 @@ services:
       WC_DEFAULT_THEME:        ${WC_DEFAULT_THEME:-flavian-shop}
       WC_DEFAULT_CURRENCY:     ${WC_DEFAULT_CURRENCY:-USD}
       WC_DEFAULT_COUNTRY:      ${WC_DEFAULT_COUNTRY:-US:CA}
+      # Empty = newest release. CI sets a version so its gates measure a known one.
+      WC_VERSION:              ${WC_VERSION:-}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

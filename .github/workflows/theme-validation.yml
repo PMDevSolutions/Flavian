@@ -19,6 +19,14 @@ jobs:
             themes:
               - 'themes/**'
               - 'plugins/**'
+              - 'scripts/wordpress/security-scan.sh'
+              - 'scripts/wordpress/check-coding-standards.sh'
+              - 'scripts/block-markup-validator/**'
+              - 'scripts/theme-token-auditor/**'
+              - 'tests/unit/theme-validators.bats'
+              - 'phpcs.xml.dist'
+              - 'composer.json'
+              - '.github/workflows/theme-validation.yml'
 
   validate:
     needs: check-paths
@@ -28,6 +36,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -40,56 +50,35 @@ jobs:
           composer install --no-interaction --prefer-dist
           ./vendor/bin/phpcs -i
 
-      - name: Security Scan
+      # Every step below gates the job. Each one counts failures in the step's own
+      # shell (no `find | while` subshell, no `|| true`), and each fails when it
+      # finds no theme to look at, so none of them can pass by doing nothing.
+      # tests/unit/theme-validators.bats proves the three scripts reject a broken
+      # theme and accept a sound one.
+      - name: Validator self-tests
+        run: ./tests/libs/bats-core/bin/bats tests/unit/theme-validators.bats
+
+      - name: List themes
         run: |
-          chmod +x scripts/wordpress/security-scan.sh
-          ERRORS=0
-          for theme_dir in themes/*/; do
-            if [ -d "$theme_dir" ]; then
-              theme_name=$(basename "$theme_dir")
-              echo "=== Security scan: $theme_name ==="
-              find "$theme_dir" -name "*.php" | while read -r f; do
-                echo "{\"tool_input\":{\"file_path\":\"$f\"}}" | ./scripts/wordpress/security-scan.sh 2>&1 || ERRORS=$((ERRORS + 1))
-              done
-            fi
-          done
-          exit $ERRORS
+          shopt -s nullglob
+          dirs=(themes/*/)
+          if [ ${#dirs[@]} -eq 0 ]; then
+            echo "::error::No theme directories under themes/; nothing would be validated"
+            exit 1
+          fi
+          printf 'Validating: %s\n' "${dirs[@]}"
+
+      - name: Security Scan
+        run: ./scripts/wordpress/security-scan.sh themes/*/
 
       - name: WordPress Coding Standards
-        run: |
-          for theme_dir in themes/*/; do
-            if [ -d "$theme_dir" ]; then
-              theme_name=$(basename "$theme_dir")
-              echo "=== PHPCS: $theme_name ==="
-              ./vendor/bin/phpcs --standard=WordPress --severity=5 --report=summary "$theme_dir" || true
-            fi
-          done
+        run: ./scripts/wordpress/check-coding-standards.sh --strict themes/*/
 
       - name: Block Markup Validation
-        run: |
-          chmod +x scripts/block-markup-validator/validate-block-markup.sh 2>/dev/null || true
-          for theme_dir in themes/*/; do
-            if [ -d "$theme_dir" ]; then
-              theme_name=$(basename "$theme_dir")
-              echo "=== Block markup: $theme_name ==="
-              find "$theme_dir" \( -path "*/templates/*.html" -o -path "*/parts/*.html" \) | while read -r f; do
-                echo "{\"tool_input\":{\"file_path\":\"$f\"}}" | ./scripts/block-markup-validator/validate-block-markup.sh 2>&1 || true
-              done
-            fi
-          done
+        run: ./scripts/block-markup-validator/validate-block-markup.sh --strict themes/*/
 
       - name: Token Compliance
-        run: |
-          chmod +x scripts/theme-token-auditor/audit-tokens.sh 2>/dev/null || true
-          for theme_dir in themes/*/; do
-            if [ -d "$theme_dir" ]; then
-              theme_name=$(basename "$theme_dir")
-              echo "=== Token audit: $theme_name ==="
-              find "$theme_dir" \( -name "*.php" -o -name "*.css" \) | while read -r f; do
-                echo "{\"tool_input\":{\"file_path\":\"$f\"}}" | ./scripts/theme-token-auditor/audit-tokens.sh 2>&1 || true
-              done
-            fi
-          done
+        run: ./scripts/theme-token-auditor/audit-tokens.sh --strict themes/*/
 
       - name: Required Files Check
         run: |
@@ -105,22 +94,24 @@ jobs:
           done
           exit $EXIT
 
-      - name: Pattern Architecture Check
+      # Advisory: prints a warning for each inline <img> in a template and never
+      # fails the job. The gating version of this rule is
+      # scripts/figma-fse/validate-pattern-architecture.sh, run by the pipelines.
+      - name: Pattern Architecture Check (advisory)
         run: |
           for theme_dir in themes/*/; do
             if [ -d "$theme_dir/templates" ]; then
               theme_name=$(basename "$theme_dir")
               echo "=== Pattern architecture: $theme_name ==="
               ISSUES=0
-              find "$theme_dir/templates" -name "*.html" | while read -r f; do
-                if grep -q '<img' "$f" 2>/dev/null; then
-                  echo "  WARNING: Inline <img> in $(basename "$f") (should be in PHP pattern)"
-                  ISSUES=$((ISSUES + 1))
-                fi
-              done
-              [ $ISSUES -eq 0 ] && echo "  All templates follow pattern-first architecture"
+              while IFS= read -r f; do
+                echo "::warning file=$f::Inline <img> in $(basename "$f") (should be in a PHP pattern)"
+                ISSUES=$((ISSUES + 1))
+              done < <(grep -rl --include='*.html' '<img' "$theme_dir/templates" || true)
+              [ "$ISSUES" -eq 0 ] && echo "  All templates follow pattern-first architecture"
             fi
           done
+          exit 0
 
   validation-status:
     runs-on: ubuntu-latest

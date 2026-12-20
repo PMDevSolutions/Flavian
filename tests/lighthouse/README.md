@@ -128,7 +128,7 @@ can't change why:
 
 - The Cart block renders **client-side**. Its LCP element (for the empty cart
   Lighthouse sees: the "New in store" product grid) only paints once
-  WooCommerce's React app has mounted, i.e. after **~730 KB gz** of
+  WooCommerce's React app has mounted, i.e. after **~880 KB gz** of
   WooCommerce + WordPress-core JS (including `wp-components`, ~270 KB) has
   executed. Lantern therefore puts all of that JS on the LCP critical path:
   simulated LCP is **~7–8 s on every run** (LCP score ≈ 0.05, weight 25).
@@ -151,7 +151,7 @@ a CPU slower than the CI runners. With best-of-3 aggregation even the three
 lowest of those runs together (0.44, 0.50, 0.51) clear 0.50, so the floor
 passes a healthy cart while still failing a real regression (TBT blow-up,
 sustained CLS, render-blocking CSS). The precise
-cart gates are the budgets that don't depend on simulation: script ≤ 800 KB,
+cart gates are the budgets that don't depend on simulation: script ≤ 1000 KB,
 CSS ≤ 50 KB, CLS ≤ 0.1, a11y/best-practices floors.
 
 Don't raise this floor back toward 0.85 unless the cart's LCP stops depending
@@ -193,14 +193,22 @@ roughly 3× stricter.
 
 | Assertion                            | Content pages          | Functional pages       |
 | ------------------------------------ | ---------------------- | ---------------------- |
-| `resource-summary:script:size`       | JS ≤ 200 KB (`204800`) | ≤ 800 KB (`819200`)    |
+| `resource-summary:script:size`       | JS ≤ 200 KB (`204800`) | ≤ 1000 KB (`1024000`) |
 | `resource-summary:stylesheet:size`   | CSS ≤ 50 KB (`51200`)  | CSS ≤ 50 KB (`51200`)  |
 | `resource-summary:image:size`        | ≤ 500 KB (`512000`)    | ≤ 500 KB (`512000`)    |
 
 `resource-summary:image:size` is the **total** image weight on the page (the
 `image` row aggregates every image request). The functional-page script budget
-(~800 KB gz) reflects the WooCommerce Cart/Checkout blocks; the classic
+(1000 KB gz) reflects the WooCommerce Cart/Checkout blocks; the classic
 `[woocommerce_cart]` shortcode would cut it ~6× (UX tradeoff — see issue #125).
+
+That weight is WooCommerce's, so it moves with the WooCommerce version. CI
+installs a named version (`WC_VERSION` in `lighthouse-ci.yml` and
+`visual-regression.yml`), so a WooCommerce release cannot turn this gate red on
+a pull request that changed nothing (issue #230). The cart measured 882 KB
+(903,073 bytes) on WooCommerce 11.4.1 and about 880 KB on 11.3.2; it fit the
+earlier 800 KB budget on 11.3.1. When you move `WC_VERSION`, read the new cart
+number from the run and reset this budget in the same pull request.
 
 Valid `resource-summary` types: `document`, `script`, `stylesheet`, `image`,
 `media`, `font`, `other`, `total`, `third-party` — each supports `:size` (bytes)

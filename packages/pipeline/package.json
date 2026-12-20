@@ -17,7 +17,7 @@
     "flavian-generate-theme": "./bin/generate-theme.mjs"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node ../../scripts/run-node-tests.mjs \"tests/**/*.test.mjs\"",
     "stage-assets": "node bin/stage-assets.mjs"
   },
   "dependencies": {

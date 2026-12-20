@@ -258,7 +258,7 @@ ship a heavy Cart/Checkout block bundle (so the script budget is raised).
 | `categories:best-practices`         | ≥ 0.90                 | ≥ 0.90              |
 | `categories:seo`                    | ≥ 0.95                 | — (noindex)         |
 | `cumulative-layout-shift`           | ≤ 0.10                 | ≤ 0.10              |
-| `resource-summary:script:size`      | JS ≤ 200 KB (`204800`) | ≤ 800 KB (`819200`) |
+| `resource-summary:script:size`      | JS ≤ 200 KB (`204800`) | ≤ 1000 KB (`1024000`) |
 | `resource-summary:stylesheet:size`  | CSS ≤ 50 KB (`51200`)  | CSS ≤ 50 KB (`51200`) |
 | `resource-summary:image:size`       | ≤ 500 KB (`512000`)    | ≤ 500 KB (`512000`) |
 
@@ -268,7 +268,7 @@ emits its own meta description (`inc/seo.php`), and the remaining sub-1.0 a11y
 headroom comes from WooCommerce-owned block markup — see
 `tests/lighthouse/README.md` → "Known residual audits". Functional-page
 performance is floored at **0.50** because the Cart block renders client-side:
-its LCP waits for ~730 KB of WooCommerce/core JS on every run, which the theme
+its LCP waits for ~880 KB of WooCommerce/core JS on every run, which the theme
 can't change — see `tests/lighthouse/README.md` → "Functional-page performance
 floor". Each assertion is checked against the **best** of the 3 runs (lhci's
 default `optimistic` aggregation).

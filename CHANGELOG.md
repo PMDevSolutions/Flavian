@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.6](https://github.com/PMDevSolutions/Flavian/compare/v2.2.5...v2.2.6) (2026-12-20)
+
+
+### Fixed
+
+* **ci:** make the theme validation checks and node test scripts able to fail ([06f6083](https://github.com/PMDevSolutions/Flavian/commit/06f6083f49cd05803a9dd0b6b239c142309eccd4))
+* **ci:** name the WooCommerce version CI installs and reset the cart script budget ([e93993e](https://github.com/PMDevSolutions/Flavian/commit/e93993e50c9574de363e78cf854fa55b53f16aa5)), closes [#230](https://github.com/PMDevSolutions/Flavian/issues/230)
+* **scripts:** make the block markup and token validators check what they claim ([3874827](https://github.com/PMDevSolutions/Flavian/commit/38748273d956c1e58b18ca8a9fd6e7de9a918a76)), closes [#225](https://github.com/PMDevSolutions/Flavian/issues/225)
+
 ## [2.2.5](https://github.com/PMDevSolutions/Flavian/compare/v2.2.4...v2.2.5) (2026-11-30)
 
 

@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - 'packages/gui/**'
+      # The Canva conversion test runs the app against the real project scripts.
+      - 'scripts/init/**'
+      - 'scripts/canva-fse/**'
+      - 'tests/fixtures/canva/**'
+      - '.claude/templates/theme/**'
+      - '.env.example'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
       - '.github/workflows/gui.yml'
@@ -11,6 +17,12 @@ on:
     branches: [main]
     paths:
       - 'packages/gui/**'
+      # The Canva conversion test runs the app against the real project scripts.
+      - 'scripts/init/**'
+      - 'scripts/canva-fse/**'
+      - 'tests/fixtures/canva/**'
+      - '.claude/templates/theme/**'
+      - '.env.example'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
       - '.github/workflows/gui.yml'

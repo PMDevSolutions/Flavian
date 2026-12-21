@@ -50,3 +50,22 @@ test('fails when .env missing', async (t) => {
   const result = await verify(dir, { projectName: 'foo', themeStarter: 'blank' });
   assert.equal(result.ok, false);
 });
+
+test('env: false checks the theme only, so a missing .env is not a failure', async (t) => {
+  const dir = await scaffoldOk('foo');
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await rm(join(dir, '.env'));
+
+  const result = await verify(dir, { projectName: 'foo', themeStarter: 'blank' }, { env: false });
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+});
+
+test('env: false still fails on a broken theme', async (t) => {
+  const dir = await scaffoldOk('foo');
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, 'themes/foo/theme.json'), '{not json');
+
+  const result = await verify(dir, { projectName: 'foo', themeStarter: 'blank' }, { env: false });
+  assert.equal(result.ok, false);
+  assert.ok(result.failures.some(f => /theme\.json/.test(f.check)));
+});

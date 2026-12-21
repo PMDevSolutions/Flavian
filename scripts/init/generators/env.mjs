@@ -2,7 +2,21 @@ import { readFile, writeFile, access } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { join } from 'node:path';
 
-export async function writeEnv(targetDir, config) {
+async function exists(path) {
+  try { await access(path, constants.F_OK); return true; } catch { return false; }
+}
+
+/**
+ * Build `.env` from `.env.example` plus the wizard's answers.
+ *
+ * A project's `.env` holds its database name and passwords, so an existing file
+ * is left alone unless the caller passes `overwrite: true`. Returns
+ * `{ written }` so the caller can say which of the two happened.
+ */
+export async function writeEnv(targetDir, config, { overwrite = false } = {}) {
+  const envPath = join(targetDir, '.env');
+  if (!overwrite && await exists(envPath)) return { written: false };
+
   const examplePath = join(targetDir, '.env.example');
   try {
     await access(examplePath, constants.R_OK);
@@ -39,5 +53,8 @@ export async function writeEnv(targetDir, config) {
     if (!seen.has(key)) out.push(`${key}=${value}`);
   }
 
-  await writeFile(join(targetDir, '.env'), out.join('\n') + '\n');
+  // `wx` fails if a .env appeared since the check above, so a file this run did
+  // not expect is never replaced.
+  await writeFile(envPath, out.join('\n') + '\n', overwrite ? undefined : { flag: 'wx' });
+  return { written: true };
 }

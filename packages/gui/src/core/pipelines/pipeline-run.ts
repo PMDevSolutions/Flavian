@@ -12,7 +12,7 @@ export interface PipelineDeps {
   commands: CommandBuilder;
   /** The pipeline step's command descriptor, from the manifest. */
   command: CommandDescriptor;
-  /** Repo-relative init module dir, for the Canva ⇒ wizard delegate path. */
+  /** Repo-relative init module dir, for the Canva delegate path (theme only). */
   initModuleDir: string;
 }
 
@@ -25,8 +25,9 @@ export interface PipelineRun {
  * Prepare a conversion run from a manifest-declared command descriptor:
  *   - `claude`  (Figma)    → a headless `claude -p "<prompt>"` session;
  *   - `nodeBin` (InDesign) → the deterministic `node bin/flavian.mjs pipeline indesign …`;
- *   - `delegate` (Canva)   → the wizard's Canva path (createInitRun), so there is one
- *     Canva code path.
+ *   - `delegate` (Canva)   → the wizard's Canva theme generator (createInitRun with
+ *     `themeOnly`), so there is one Canva code path. Only the theme is built: the
+ *     project's `.env`, WooCommerce hook and git history belong to the wizard.
  * Required-input validation runs first and throws before any task is created.
  */
 export async function createPipelineRun(deps: PipelineDeps): Promise<PipelineRun> {
@@ -37,6 +38,7 @@ export async function createPipelineRun(deps: PipelineDeps): Promise<PipelineRun
     const init = await createInitRun({
       repoRoot: deps.repoRoot,
       moduleDir: deps.initModuleDir,
+      themeOnly: true,
       input: {
         name: slug,
         title: '',

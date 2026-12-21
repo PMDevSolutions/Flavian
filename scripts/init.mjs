@@ -112,7 +112,9 @@ async function main() {
   }
 
   try {
-    await apply(targetDir, config);
+    // The wizard's answers (port, title, admin email, multisite) live in .env,
+    // so this is the one caller that asks apply() to write over an existing file.
+    await apply(targetDir, config, console.log, { overwriteEnv: true });
   } catch (err) {
     console.error(`\n✗ Setup failed: ${err.message}`);
     process.exit(1);

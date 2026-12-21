@@ -50,7 +50,10 @@ export type CommandDescriptor =
   | { readonly exec: 'claude'; readonly argsTemplate: readonly string[] }
   /** Dynamic-import a repo module and run it in-process (the init wizard's apply()). */
   | { readonly exec: 'module'; readonly module: string }
-  /** Reuse another screen's flow rather than spawning a command (Canva ⇒ the wizard). */
+  /**
+   * Reuse another screen's module rather than spawning a command (Canva ⇒ the wizard's
+   * theme generator). A delegated run builds the theme only; it never runs the whole setup.
+   */
   | { readonly exec: 'delegate'; readonly toScreen: ScreenId };
 
 /**

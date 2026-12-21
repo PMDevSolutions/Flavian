@@ -57,7 +57,7 @@ Figma `claude` session and `docker logs -f`).
 | **Prerequisites** | Runs the prereq check and shows a pass/fail checklist with actionable guidance. | `scripts/check-prerequisites.sh` |
 | **Setup wizard** | Scaffolds a project (slug, theme starter, Canva/Woo/multisite/port…). | `scripts/init/` `resolveDefaults()` + `apply()` (in-process) |
 | **WordPress (Docker)** | Build/start/stop/restart/install, live container status, theme activation, log streaming; quick links to the site / wp-admin / phpMyAdmin, first-run ordering guidance, and actionable error hints (Docker not running, port conflicts) linking to `docs/docker-troubleshooting.md`. | `wordpress-local.sh` + `docker compose` |
-| **Convert design** | Pick Figma / Canva / InDesign, provide the input (Figma URL with validation + Dev Mode/Professional-plan note; native folder picker for Canva; native `.idml`/PDF file picker for InDesign), launch the existing workflow, and stream progress with running/success/failure states. On success, surfaces the theme location with a direct **Activate** action; on failure, links to the troubleshooting docs. Links to each pipeline's docs. | `claude -p` / init canva path / `flavian pipeline indesign` |
+| **Convert design** | Pick Figma / Canva / InDesign, provide the input (Figma URL with validation + Dev Mode/Professional-plan note; native folder picker for Canva; native `.idml`/PDF file picker for InDesign), launch the existing workflow, and stream progress with running/success/failure states. On success, surfaces the theme location with a direct **Activate** action; on failure, links to the troubleshooting docs. Links to each pipeline's docs. | `claude -p` / `scripts/init/` `applyTheme()` (in-process, Canva) / `flavian pipeline indesign` |
 | **Visual QA** | Runs visual-diff + Lighthouse and renders the artifacts: regression diff triptychs, Lighthouse scores, the QA agent's report, and (where available) **design-vs-result** side-by-side from the visual-qa-agent screenshots. | `pnpm visual:diff` / `pnpm lighthouse:run` |
 
 The **Setup wizard** mirrors `pnpm run init` — the same inputs and flags documented in
@@ -65,6 +65,17 @@ The **Setup wizard** mirrors `pnpm run init` — the same inputs and flags docum
 in-process (one shared code path, no duplicated setup logic) rather than spawning the CLI.
 It surfaces each step (`.env` written, theme scaffolded, git commit) as a streamed log with
 success/error states, and validates inputs (via `resolveDefaults`) before running.
+
+**Convert design → Canva** uses the same Canva generator as the wizard, through the scripts'
+theme-only entry point, `applyTheme()`. It builds `themes/<slug>/` and writes
+`docs/NEXT-STEPS.md`. It does not read or write `.env`, add the WooCommerce hook or touch git,
+so converting a second design inside a project that is already set up leaves its database
+name, passwords and port as they were. Only the Setup wizard writes `.env`.
+
+The scripts belong to the project, so they can be older than the app. If a project's
+`scripts/init/apply.mjs` has no `applyTheme()`, the Canva conversion stops before it starts
+and asks you to update the project's `scripts/init` folder: those older scripts could only
+run the whole setup, which rebuilds `.env` from `.env.example`.
 
 ## Commands
 

@@ -95,3 +95,56 @@ test('throws if .env.example missing', async (t) => {
     /\.env\.example not found/i
   );
 });
+
+const BASE_CONFIG = {
+  projectName: 'second-design',
+  siteTitle: 'Second Design',
+  adminEmail: 'admin@example.com',
+  port: 8080,
+  themeStarter: 'canva',
+};
+
+test('reports that it wrote a new .env', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'env-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, '.env.example'), 'WORDPRESS_DB_NAME=wordpress\n');
+
+  assert.deepEqual(await writeEnv(dir, BASE_CONFIG), { written: true });
+});
+
+test('keeps an existing .env unless the caller asks to overwrite it', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'env-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+
+  await writeFile(join(dir, '.env.example'), [
+    'WORDPRESS_DB_NAME=wordpress',
+    'WORDPRESS_DB_PASSWORD=changeme',
+    'WP_ADMIN_EMAIL=you@example.com',
+  ].join('\n'));
+  const existing = [
+    'WORDPRESS_DB_NAME=client_site',
+    'WORDPRESS_DB_PASSWORD=s3cret',
+    'WP_ADMIN_EMAIL=owner@client.test',
+    'WP_PORT=8123',
+    '',
+  ].join('\n');
+  await writeFile(join(dir, '.env'), existing);
+
+  const result = await writeEnv(dir, BASE_CONFIG);
+
+  assert.deepEqual(result, { written: false });
+  assert.equal(await readFile(join(dir, '.env'), 'utf8'), existing);
+});
+
+test('overwrite: true rebuilds an existing .env from .env.example', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'env-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+
+  await writeFile(join(dir, '.env.example'), 'WORDPRESS_DB_NAME=wordpress\n');
+  await writeFile(join(dir, '.env'), 'WORDPRESS_DB_NAME=client_site\n');
+
+  const result = await writeEnv(dir, BASE_CONFIG, { overwrite: true });
+
+  assert.deepEqual(result, { written: true });
+  assert.match(await readFile(join(dir, '.env'), 'utf8'), /WORDPRESS_DB_NAME=second-design/);
+});

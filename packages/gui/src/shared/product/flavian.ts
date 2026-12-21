@@ -11,7 +11,7 @@
  *   - docker maps 1:1 to `bash wordpress-local.sh <subcommand> [arg]`.
  *   - qa runs the pnpm scripts via `bash -c`.
  *   - pipeline: Figma ⇒ headless `claude -p`, InDesign ⇒ `node bin/flavian.mjs …`,
- *     Canva ⇒ the wizard's Canva path (delegate).
+ *     Canva ⇒ the wizard's Canva theme generator, theme only (delegate).
  *   - wizard imports scripts/init/{default-resolver,apply}.mjs and runs apply() in-process.
  */
 import type { DockerCommand } from '../types/docker';
@@ -163,7 +163,8 @@ export const flavianManifest: ProductManifest = {
           id: 'canva' satisfies PipelineKind,
           label: 'Canva',
           taskKind: 'pipeline:canva',
-          // Canva reuses the wizard's Canva path so there is one Canva code path.
+          // Canva reuses the wizard's Canva theme generator so there is one Canva code
+          // path. It builds the theme only: .env, WooCommerce and git stay the wizard's.
           command: { exec: 'delegate', toScreen: 'wizard' },
           prerequisites: [{ kind: 'project' }],
         },

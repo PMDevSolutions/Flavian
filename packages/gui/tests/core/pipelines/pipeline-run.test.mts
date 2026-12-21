@@ -13,6 +13,7 @@ import type {
   RunSpec,
 } from '../../../src/core/process/runner-types';
 import type { PipelineInput } from '../../../src/shared/types/pipeline';
+import { fakeInitProject } from '../../helpers/fake-init-project';
 
 const fakeShell: ShellResolver = {
   resolveBash: async () => 'bash',
@@ -124,4 +125,43 @@ test('canva (delegate) rejects without an export directory', async () => {
       initModuleDir: moduleDir,
     }),
   );
+});
+
+test('canva (delegate) builds only the theme: it never runs the whole project setup', async (t) => {
+  const project = await fakeInitProject();
+  t.after(project.cleanup);
+
+  const run = await createPipelineRun({
+    repoRoot: project.root,
+    input: { kind: 'canva', slug: 'second-design', canvaExport: ' ./export ' },
+    runner: new CaptureRunner(0),
+    commands,
+    command: canvaCommand,
+    initModuleDir: moduleDir,
+  });
+  run.run(() => {});
+  const result = await run.result;
+
+  assert.deepEqual(result, { ok: true, kind: 'canva', slug: 'second-design', error: undefined });
+  // apply() rebuilds .env from .env.example; a conversion must not reach it.
+  assert.deepEqual(await project.calls(), [{ fn: 'applyTheme', options: null }]);
+});
+
+test('canva (delegate) refuses project scripts with no theme-only entry point', async (t) => {
+  const project = await fakeInitProject({ themeOnly: false });
+  t.after(project.cleanup);
+
+  await assert.rejects(
+    () =>
+      createPipelineRun({
+        repoRoot: project.root,
+        input: { kind: 'canva', slug: 'second-design', canvaExport: './export' },
+        runner: new CaptureRunner(0),
+        commands,
+        command: canvaCommand,
+        initModuleDir: moduleDir,
+      }),
+    /setup scripts are older than this app/,
+  );
+  assert.deepEqual(await project.calls(), []);
 });

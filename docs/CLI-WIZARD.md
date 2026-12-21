@@ -182,6 +182,16 @@ A successful run produces:
 └── .git/                 ← fresh repo, one commit (unless --no-git)
 ```
 
+The wizard writes `.env` even when one exists, because your answers (port, site title,
+admin email, multisite) live in that file. Values you had edited by hand go back to the
+`.env.example` defaults, so keep a copy if you run the wizard in a project that is already
+set up.
+
+Other callers get the safe default. `apply()` in `scripts/init/apply.mjs` keeps an existing
+`.env` unless it is called with `{ overwriteEnv: true }`, and `applyTheme()` builds the theme
+without reading or writing `.env` at all. The desktop app's **Convert design → Canva** uses
+`applyTheme()`.
+
 The initial scaffold commit is made with `git commit --no-verify`. The freshly
 generated project has no commit hooks installed yet, so the flag is purely
 belt-and-braces — it has no effect on the commits *you* make afterward.

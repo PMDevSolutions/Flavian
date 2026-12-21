@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, cp, access, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, cp, access, readFile, writeFile, rm } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -178,4 +178,18 @@ test('--yes refuses an existing themes/<slug> dir cleanly', async (t) => {
       '--name=dup-site', '--theme=blank'], { cwd: dir }),
     { code: 1 }
   );
+});
+
+test('the wizard itself still writes .env over an existing one (it asks for that)', async (t) => {
+  const dir = await stageFixture();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, '.env'), 'WORDPRESS_DB_NAME=old_name\nWP_PORT=8123\n');
+
+  const { stdout } = await exec('node', ['scripts/init.mjs', '--yes', '--no-git',
+    '--name=rerun-site', '--theme=blank', '--port=8091'], { cwd: dir });
+
+  assert.match(stdout, /✓ \.env/);
+  const env = await readFile(join(dir, '.env'), 'utf8');
+  assert.match(env, /^WORDPRESS_DB_NAME=rerun-site$/m);
+  assert.match(env, /^WP_PORT=8091$/m);
 });

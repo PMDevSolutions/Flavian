@@ -10,23 +10,29 @@ async function checkJson(file) {
   JSON.parse(raw);
 }
 
-export async function verify(targetDir, config) {
+/**
+ * Static checks on what a run produced. `env: false` leaves out the `.env` check,
+ * for a theme-only run that never writes that file.
+ */
+export async function verify(targetDir, config, { env = true } = {}) {
   const failures = [];
   const themeDir = join(targetDir, 'themes', config.projectName);
   const skipsTheme = config.themeStarter === 'figma' || config.themeStarter === 'indesign';
 
   const checks = [];
 
-  checks.push({
-    name: '.env present',
-    run: async () => {
-      if (!await pathExists(join(targetDir, '.env'))) {
-        throw new Error('Run the wizard again — .env was not written');
-      }
-      const raw = await readFile(join(targetDir, '.env'), 'utf8');
-      if (raw.trim() === '') throw new Error('.env is empty');
-    },
-  });
+  if (env) {
+    checks.push({
+      name: '.env present',
+      run: async () => {
+        if (!await pathExists(join(targetDir, '.env'))) {
+          throw new Error('Run the wizard again — .env was not written');
+        }
+        const raw = await readFile(join(targetDir, '.env'), 'utf8');
+        if (raw.trim() === '') throw new Error('.env is empty');
+      },
+    });
+  }
 
   if (!skipsTheme) {
     checks.push(

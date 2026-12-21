@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.8](https://github.com/PMDevSolutions/Flavian/compare/v2.2.7...v2.2.8) (2026-12-21)
+
+
+### Fixed
+
+* token slugs that WordPress rewrites or that collide with core classes ([bc9ed8c](https://github.com/PMDevSolutions/Flavian/commit/bc9ed8c56b3f4d61dafc0595f2df5f30676cdb53))
+* token slugs that WordPress rewrites or that collide with core classes ([f8ef362](https://github.com/PMDevSolutions/Flavian/commit/f8ef362c4a17e88da7fc80683bf7c01a9640d143)), closes [#208](https://github.com/PMDevSolutions/Flavian/issues/208)
+
 ## [2.2.7](https://github.com/PMDevSolutions/Flavian/compare/v2.2.6...v2.2.7) (2026-12-21)
 
 

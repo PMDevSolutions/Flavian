@@ -113,7 +113,7 @@ async function createThemeJsonFoundation(figmaFileKey, themeName) {
         "base": "16px",
         "lg": "18px",
         "xl": "20px",
-        "2xl": "24px",
+        "xxl": "24px",
         // ... more sizes
       },
       fontWeights: {
@@ -252,7 +252,7 @@ function translateColors(figmaColors) {
   fontSizes: {
     "xs": "12px",
     "base": "16px",
-    "2xl": "24px"
+    "xxl": "24px"
   },
   fontWeights: {
     "normal": 400,
@@ -288,7 +288,7 @@ function translateColors(figmaColors) {
           "name": "Base"
         },
         {
-          "slug": "2xl",
+          "slug": "xxl",
           "size": "1.5rem",
           "name": "2XL"
         }
@@ -844,8 +844,8 @@ function mapFontSizeToSlug(pxSize) {
     '16px': 'base',
     '18px': 'lg',
     '20px': 'xl',
-    '24px': '2xl',
-    '32px': '3xl'
+    '24px': 'xxl',
+    '32px': 'xxxl'
   };
 
   return sizes[pxSize] || 'base';

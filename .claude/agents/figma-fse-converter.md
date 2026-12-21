@@ -94,8 +94,8 @@ Your mastery spans design token extraction, theme.json configuration, WordPress 
       "template": "front-page.html",
       "property": "font-size",
       "figma_value": "42px",
-      "template_value": "40px (3x-large)",
-      "recommendation": "Create new font-size '4x-large: 42px' or adjust Figma to 40px"
+      "template_value": "40px (xxx-large)",
+      "recommendation": "Create new font-size 'display: 42px' or adjust Figma to 40px"
     }
   ],
   "exact_matches": 42,

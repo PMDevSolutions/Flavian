@@ -142,17 +142,17 @@ if [[ -f "$FONT_SIZES_FILE" ]] && [[ -s "$FONT_SIZES_FILE" ]]; then
                 SLUG="x-large"
                 NAME="Extra Large"
             elif [[ $SIZE -le 32 ]]; then
-                SLUG="2x-large"
+                SLUG="xx-large"
                 NAME="2X Large"
             elif [[ $SIZE -le 40 ]]; then
-                SLUG="3x-large"
+                SLUG="xxx-large"
                 NAME="3X Large"
             elif [[ $SIZE -le 56 ]]; then
-                SLUG="4x-large"
-                NAME="4X Large"
+                SLUG="display"
+                NAME="Display"
             else
-                SLUG="5x-large"
-                NAME="5X Large"
+                SLUG="hero"
+                NAME="Hero"
             fi
 
             echo "  ✅ Add to theme.json: { \"slug\": \"$SLUG\", \"size\": \"$value\", \"name\": \"$NAME\" }"

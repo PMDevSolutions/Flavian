@@ -238,6 +238,23 @@ else
     check_warn "Token auditor not found"
 fi
 
+# Preset slugs that WordPress rewrites (2x-large becomes 2-x-large) or that
+# collide with a class core puts on blocks (a palette slug named border). Either
+# one makes the theme render wrong, so this is a failure, not a warning (#208).
+SLUG_CHECK="$PROJECT_ROOT/scripts/theme-token-auditor/check-token-slugs.mjs"
+if [ -f "$SLUG_CHECK" ] && command -v node >/dev/null 2>&1; then
+    EXIT_CODE=0
+    RESULT=$(node "$SLUG_CHECK" "$THEME_DIR" 2>&1) || EXIT_CODE=$?
+    if [ $EXIT_CODE -eq 0 ]; then
+        check_pass "Token slugs are the names WordPress uses"
+    else
+        echo "$RESULT"
+        check_fail "Token slugs: rename the slugs listed above"
+    fi
+else
+    check_warn "Token slug check not run (it needs node)"
+fi
+
 log ""
 
 # ─────────────────────────────────────────

@@ -68,6 +68,14 @@ Should be: fontFamily preset slug, not inline font stack
 
 ### 2. CSS Variable Reference Validation
 
+**Check the slugs themselves first:**
+
+```bash
+node scripts/theme-token-auditor/check-token-slugs.mjs themes/<theme-name>
+```
+
+It fails on a slug WordPress rewrites (`2x-large` becomes `2-x-large`, so classes and variables written with `2x-large` match nothing), on a slug that collides with a class core puts on blocks (palette `text`, `link`, `border`, `icon`, `inline`; font size `custom`), and on two presets that produce the same class or variable. Fix these before auditing references: a reference to a slug that has to be renamed is wrong either way.
+
 **Check all CSS variable references resolve to actual theme.json tokens:**
 
 ```

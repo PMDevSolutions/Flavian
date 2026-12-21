@@ -15,8 +15,22 @@ export function slugify(name) {
 }
 
 /**
+ * Put a hyphen between a letter and a digit. WordPress does the same when it
+ * builds a preset's class and CSS variable (`heading1` gives
+ * `.has-heading-1-font-size`), so a token slug has to be in that form already
+ * or the classes and variables written from it match nothing.
+ *
+ * @param {string} slug  A slug from slugify().
+ * @returns {string}
+ */
+function splitLettersFromDigits(slug) {
+	return slug.replace(/([a-z])(?=[0-9])|([0-9])(?=[a-z])/g, '$1$2-');
+}
+
+/**
  * Build a namespaced, collision-free slug from a name. Appends a numeric suffix
- * if the namespaced slug is already taken.
+ * if the namespaced slug is already taken. The result is a slug WordPress
+ * leaves unchanged.
  *
  * @param {unknown} name
  * @param {string} namespace
@@ -26,7 +40,7 @@ export function slugify(name) {
  */
 export function namespacedSlug(name, namespace, used, fallback = 'token') {
 	const stem = slugify(name) || fallback;
-	const base = namespace ? `${namespace}-${stem}` : stem;
+	const base = splitLettersFromDigits(namespace ? `${namespace}-${stem}` : stem);
 	let slug = base;
 	let n = 2;
 	while (used.has(slug)) {

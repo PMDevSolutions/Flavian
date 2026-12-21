@@ -21,7 +21,7 @@
 				{ "slug": "medium", "size": "1.125rem", "name": "Medium" },
 				{ "slug": "large", "size": "1.25rem", "name": "Large" },
 				{ "slug": "x-large", "size": "1.5rem", "name": "Extra Large" },
-				{ "slug": "2x-large", "size": "2rem", "name": "2X Large" }
+				{ "slug": "xx-large", "size": "2rem", "name": "2X Large" }
 			],
 			"fontFamilies": [
 				{ "slug": "primary", "fontFamily": "Inter, sans-serif", "name": "Primary" },

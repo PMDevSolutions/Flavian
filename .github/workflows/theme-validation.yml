@@ -24,6 +24,10 @@ jobs:
               - 'scripts/block-markup-validator/**'
               - 'scripts/theme-token-auditor/**'
               - 'tests/unit/theme-validators.bats'
+              - 'tests/theme-tokens/**'
+              - 'tests/fixtures/wp-kebab-case.json'
+              - 'scripts/validate-theme.sh'
+              - '.claude/templates/theme/**'
               - 'phpcs.xml.dist'
               - 'composer.json'
               - '.github/workflows/theme-validation.yml'
@@ -45,6 +49,11 @@ jobs:
           php-version: '8.2'
           tools: composer
 
+      # 22, not the runner's default: scripts/run-node-tests.mjs uses fs.globSync.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
       - name: Install PHPCS & WordPress Standards
         run: |
           composer install --no-interaction --prefer-dist
@@ -53,10 +62,13 @@ jobs:
       # Every step below gates the job. Each one counts failures in the step's own
       # shell (no `find | while` subshell, no `|| true`), and each fails when it
       # finds no theme to look at, so none of them can pass by doing nothing.
-      # tests/unit/theme-validators.bats proves the three scripts reject a broken
-      # theme and accept a sound one.
+      # tests/unit/theme-validators.bats proves the scripts reject a broken theme
+      # and accept a sound one. tests/theme-tokens checks the slug rules against
+      # WordPress's own slug conversion.
       - name: Validator self-tests
-        run: ./tests/libs/bats-core/bin/bats tests/unit/theme-validators.bats
+        run: |
+          ./tests/libs/bats-core/bin/bats tests/unit/theme-validators.bats
+          node scripts/run-node-tests.mjs "tests/theme-tokens/*.test.mjs"
 
       - name: List themes
         run: |
@@ -79,6 +91,10 @@ jobs:
 
       - name: Token Compliance
         run: ./scripts/theme-token-auditor/audit-tokens.sh --strict themes/*/
+
+      # The starter template is checked too: every blank and Canva theme starts from it.
+      - name: Token Slugs
+        run: node scripts/theme-token-auditor/check-token-slugs.mjs themes/*/ .claude/templates/theme
 
       - name: Required Files Check
         run: |

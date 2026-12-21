@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.7](https://github.com/PMDevSolutions/Flavian/compare/v2.2.6...v2.2.7) (2026-12-21)
+
+
+### Fixed
+
+* **gui:** convert a Canva design without rewriting the project's .env ([1940327](https://github.com/PMDevSolutions/Flavian/commit/1940327a01a00fd2d250ab182bda13a18bd2fba8))
+* **gui:** convert a Canva design without rewriting the project's .env ([81e6663](https://github.com/PMDevSolutions/Flavian/commit/81e66630cb65ad1c3d753306c667230c5240e2be))
+
 ## [2.2.6](https://github.com/PMDevSolutions/Flavian/compare/v2.2.5...v2.2.6) (2026-12-20)
 
 

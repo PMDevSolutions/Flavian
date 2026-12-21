@@ -116,7 +116,11 @@ extract_fonts() {
         [[ -z "$font" ]] && continue
         idx=$((idx + 1))
         local slug
-        slug=$(echo "$font" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+        # Lowercase words and numbers joined by single hyphens, with a letter never
+        # directly next to a digit: the form WordPress turns a slug into when it
+        # builds the preset's class and variable ("M PLUS 1p" is m-plus-1-p).
+        slug=$(printf '%s\n' "$font" | tr '[:upper:]' '[:lower:]' \
+            | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//; s/([a-z])([0-9])/\1-\2/g; s/([0-9])([a-z])/\1-\2/g')
         if $first; then first=false; else echo ","; fi
         printf '  { "slug": "%s", "fontFamily": "%s", "name": "%s" }' "$slug" "$font" "$font"
     done <<< "$fonts"

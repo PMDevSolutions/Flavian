@@ -97,3 +97,21 @@ CSS
     assert_failure
     assert_output --partial "not found"
 }
+
+@test "parse-canva-export: font family slugs are names WordPress leaves unchanged" {
+    # WordPress splits a letter from a digit when it builds a preset's class and
+    # variable ("m-plus-1p" becomes "m-plus-1-p"), so the slug must already be in
+    # that form (issue #208).
+    cat > "$TEST_TEMP_DIR/fonts.css" <<'CSS'
+.a { font-family: "M PLUS 1p", sans-serif; }
+.b { font-family: "Font2Go", sans-serif; }
+.c { font-family: "Playfair Display", serif; }
+.d { font-family: "Josefin_Sans", sans-serif; }
+CSS
+    run bash "$SCRIPT" --fonts "$TEST_TEMP_DIR/fonts.css"
+    assert_success
+    assert_output --partial '"slug": "m-plus-1-p", "fontFamily": "M PLUS 1p"'
+    assert_output --partial '"slug": "font-2-go", "fontFamily": "Font2Go"'
+    assert_output --partial '"slug": "playfair-display", "fontFamily": "Playfair Display"'
+    assert_output --partial '"slug": "josefin-sans", "fontFamily": "Josefin_Sans"'
+}

@@ -28,7 +28,7 @@ Hero Section Frame
   <img class="wp-block-cover__image-background" alt="" src="https://example.com/hero-bg.jpg" />
   <div class="wp-block-cover__inner-container">
 
-    <!-- wp:heading {"textAlign":"center","level":1,"textColor":"white","fontSize":"3xl"} -->
+    <!-- wp:heading {"textAlign":"center","level":1,"textColor":"white","fontSize":"xxxl"} -->
     <h1 class="wp-block-heading has-text-align-center has-white-color has-text-color has-3-xl-font-size">Welcome to Our Site</h1>
     <!-- /wp:heading -->
 
@@ -54,7 +54,7 @@ Hero Section Frame
 **Key Points:**
 - ✅ Uses `overlayColor` slug ("black") not hex
 - ✅ Uses spacing token `var(--wp--preset--spacing--70)`
-- ✅ Uses fontSize slug ("3xl", "lg")
+- ✅ Uses fontSize slug ("xxxl", "lg")
 - ✅ Uses color slugs ("primary", "white")
 - ✅ Proper block nesting and closing
 
@@ -78,7 +78,7 @@ Features Section Frame
 <!-- wp:group {"style":{"spacing":{"padding":{"top":"var(--wp--preset--spacing--60)","bottom":"var(--wp--preset--spacing--60)"}}},"backgroundColor":"neutral-100"} -->
 <div class="wp-block-group has-neutral-100-background-color has-background">
 
-  <!-- wp:heading {"textAlign":"center","level":2,"textColor":"neutral-900","fontSize":"2xl"} -->
+  <!-- wp:heading {"textAlign":"center","level":2,"textColor":"neutral-900","fontSize":"xxl"} -->
   <h2 class="wp-block-heading has-text-align-center has-neutral-900-color has-text-color has-2-xl-font-size">Our Features</h2>
   <!-- /wp:heading -->
 
@@ -179,7 +179,7 @@ About Section Frame
 <!-- wp:group {"layout":{"type":"constrained","contentSize":"720px"},"style":{"spacing":{"padding":{"top":"var(--wp--preset--spacing--60)","bottom":"var(--wp--preset--spacing--60)"}}},"backgroundColor":"white"} -->
 <div class="wp-block-group has-white-background-color has-background">
 
-  <!-- wp:heading {"level":2,"textColor":"neutral-900","fontSize":"2xl"} -->
+  <!-- wp:heading {"level":2,"textColor":"neutral-900","fontSize":"xxl"} -->
   <h2 class="wp-block-heading has-neutral-900-color has-text-color has-2-xl-font-size">About Our Company</h2>
   <!-- /wp:heading -->
 
@@ -231,7 +231,7 @@ Homepage Template
   <span aria-hidden="true" class="wp-block-cover__background has-black-background-color has-background-dim"></span>
   <img class="wp-block-cover__image-background" alt="" src="https://example.com/hero.jpg" />
   <div class="wp-block-cover__inner-container">
-    <!-- wp:heading {"textAlign":"center","level":1,"textColor":"white","fontSize":"3xl"} -->
+    <!-- wp:heading {"textAlign":"center","level":1,"textColor":"white","fontSize":"xxxl"} -->
     <h1 class="wp-block-heading has-text-align-center has-white-color has-text-color has-3-xl-font-size">Welcome Home</h1>
     <!-- /wp:heading -->
   </div>
@@ -241,7 +241,7 @@ Homepage Template
 <!-- wp:group {"style":{"spacing":{"padding":{"top":"var(--wp--preset--spacing--60)","bottom":"var(--wp--preset--spacing--60)"}}},"backgroundColor":"white"} -->
 <div class="wp-block-group has-white-background-color has-background">
 
-  <!-- wp:heading {"textAlign":"center","level":2,"fontSize":"2xl"} -->
+  <!-- wp:heading {"textAlign":"center","level":2,"fontSize":"xxl"} -->
   <h2 class="wp-block-heading has-text-align-center has-2-xl-font-size">Our Features</h2>
   <!-- /wp:heading -->
 
@@ -257,7 +257,7 @@ Homepage Template
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var(--wp--preset--spacing--60)","bottom":"var(--wp--preset--spacing--60)"}}},"backgroundColor":"primary","textColor":"white"} -->
 <div class="wp-block-group alignfull has-primary-background-color has-white-color has-text-color has-background">
 
-  <!-- wp:heading {"textAlign":"center","level":2,"textColor":"white","fontSize":"2xl"} -->
+  <!-- wp:heading {"textAlign":"center","level":2,"textColor":"white","fontSize":"xxl"} -->
   <h2 class="wp-block-heading has-text-align-center has-white-color has-text-color has-2-xl-font-size">Ready to Get Started?</h2>
   <!-- /wp:heading -->
 
@@ -322,7 +322,7 @@ Homepage Template
 
 **Heading**
 ```html
-<!-- wp:heading {"level":2,"textColor":"neutral-900","fontSize":"2xl"} -->
+<!-- wp:heading {"level":2,"textColor":"neutral-900","fontSize":"xxl"} -->
 <h2 class="wp-block-heading has-neutral-900-color has-text-color has-2-xl-font-size">Title</h2>
 <!-- /wp:heading -->
 ```

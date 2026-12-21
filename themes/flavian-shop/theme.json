@@ -18,7 +18,7 @@
         { "slug": "accent",        "color": "#ff6f3c", "name": "Accent" },
         { "slug": "success",       "color": "#0a7d34", "name": "Success" },
         { "slug": "danger",        "color": "#b00020", "name": "Danger" },
-        { "slug": "border",        "color": "#e6e4dd", "name": "Border" }
+        { "slug": "divider",       "color": "#e6e4dd", "name": "Divider" }
       ]
     },
     "typography": {

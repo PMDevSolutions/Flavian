@@ -1,19 +1,21 @@
 #!/usr/bin/env bats
-# The three theme validators that gate the Theme Validation workflow:
+# The theme validators that gate the Theme Validation workflow:
 #
 #   scripts/wordpress/security-scan.sh
 #   scripts/block-markup-validator/validate-block-markup.sh
 #   scripts/theme-token-auditor/audit-tokens.sh
+#   scripts/theme-token-auditor/check-token-slugs.mjs
 #
-# Each one must fail on a broken theme and pass on a sound one, and each must
-# stay advisory (exit 0) when Claude Code runs it as a hook. Before this suite
-# the workflow ran all three in a way that could never fail (issue #225).
+# Each one must fail on a broken theme and pass on a sound one, and the first
+# three must stay advisory (exit 0) when Claude Code runs them as a hook. Before
+# this suite the workflow ran them in a way that could never fail (issue #225).
 
 load '../test_helper'
 
 MARKUP="${PROJECT_ROOT}/scripts/block-markup-validator/validate-block-markup.sh"
 TOKENS="${PROJECT_ROOT}/scripts/theme-token-auditor/audit-tokens.sh"
 SECURITY="${PROJECT_ROOT}/scripts/wordpress/security-scan.sh"
+SLUGS="${PROJECT_ROOT}/scripts/theme-token-auditor/check-token-slugs.mjs"
 
 setup() {
     TEST_TEMP_DIR="$(mktemp -d)"
@@ -290,8 +292,104 @@ PHP
 }
 
 # ---------------------------------------------------------------------------
+# Token slug check
+# ---------------------------------------------------------------------------
+
+# A theme.json whose slugs WordPress leaves alone and that collide with nothing.
+write_safe_theme_json() {
+    cat > "$THEME/theme.json" <<'JSON'
+{
+  "version": 3,
+  "settings": {
+    "color": {
+      "palette": [
+        { "slug": "background", "color": "#ffffff" },
+        { "slug": "brand-blue", "color": "#1d4ed8" },
+        { "slug": "divider", "color": "#e6e4dd" }
+      ]
+    },
+    "typography": {
+      "fontSizes": [
+        { "slug": "large", "size": "1.5rem" },
+        { "slug": "xx-large", "size": "2.5rem" },
+        { "slug": "heading-1", "size": "3.5rem" }
+      ]
+    },
+    "spacing": { "spacingSizes": [ { "slug": "50", "size": "1.5rem" } ] }
+  }
+}
+JSON
+}
+
+@test "token slugs: a theme with safe slugs passes" {
+    write_safe_theme_json
+    run node "$SLUGS" "$THEME"
+    assert_success
+    assert_output --partial "0 problem(s) in 1 theme.json file(s)"
+}
+
+@test "token slugs: a slug WordPress rewrites fails" {
+    # The shared fixture has the font size "2xl". Its markup is right for the
+    # markup validator (has-2-xl-font-size), but the slug is not the name
+    # WordPress uses, which is what this check is for.
+    run node "$SLUGS" "$THEME"
+    assert_failure 1
+    assert_output --partial 'settings.typography.fontSizes "2xl"'
+    assert_output --partial 'rewrites this slug to "2-xl"'
+    assert_output --partial "--wp--preset--font-size--2-xl"
+}
+
+@test "token slugs: a palette slug that collides with a core class fails" {
+    write_safe_theme_json
+    sed -i.bak 's/"divider"/"border"/' "$THEME/theme.json"
+    run node "$SLUGS" "$THEME"
+    assert_failure 1
+    assert_output --partial 'settings.color.palette "border"'
+    assert_output --partial ".has-border-color"
+}
+
+@test "token slugs: a theme.json that is not JSON fails" {
+    printf '{ "version": 3, ' > "$THEME/theme.json"
+    run node "$SLUGS" "$THEME"
+    assert_failure 1
+    assert_output --partial "is not valid JSON"
+}
+
+@test "token slugs: the theme.json path works as well as the directory" {
+    write_safe_theme_json
+    run node "$SLUGS" "$THEME/theme.json"
+    assert_success
+}
+
+@test "token slugs: nothing to check is an error, not a pass" {
+    mkdir -p "$TEST_TEMP_DIR/empty"
+    run node "$SLUGS" "$TEST_TEMP_DIR/empty"
+    assert_failure 2
+    run node "$SLUGS"
+    assert_failure 2
+}
+
+@test "validate-theme.sh fails a theme whose slugs WordPress rewrites" {
+    # Run from a copy of the project layout so the theme under test is ours.
+    mkdir -p "$TEST_TEMP_DIR/project/themes"
+    cp -R "$PROJECT_ROOT/scripts" "$TEST_TEMP_DIR/project/scripts"
+    cp -R "$THEME" "$TEST_TEMP_DIR/project/themes/acme"
+    printf '/*\nTheme Name: Acme\n*/\n' > "$TEST_TEMP_DIR/project/themes/acme/style.css"
+
+    run "$TEST_TEMP_DIR/project/scripts/validate-theme.sh" acme
+    assert_failure
+    assert_output --partial 'rewrites this slug to "2-xl"'
+    assert_output --partial "FAIL: Token slugs: rename the slugs listed above"
+}
+
+# ---------------------------------------------------------------------------
 # The themes this repository ships
 # ---------------------------------------------------------------------------
+
+@test "shipped themes and the starter template pass the token slug check" {
+    run node "$SLUGS" "$PROJECT_ROOT"/themes/*/ "$PROJECT_ROOT/.claude/templates/theme"
+    assert_success
+}
 
 @test "shipped themes pass all three validators" {
     local found=0 dir

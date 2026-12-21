@@ -1052,6 +1052,11 @@ Typography tokens not extracted or applied correctly. Common causes:
 - Font family not loaded (web font not enqueued)
 - Font sizes using wrong scale
 - theme.json typography settings incomplete
+- A token slug WordPress rewrites or keeps for itself. If every heading renders at the body size, or text takes the colour of a border, check this first:
+  ```bash
+  node scripts/theme-token-auditor/check-token-slugs.mjs "themes/[theme-name]"
+  ```
+  WordPress turns a slug such as `2x-large` into `2-x-large` for its class and variable, so anything written with `2x-large` matches nothing. A palette slug named `border`, `text`, `link`, `icon` or `inline` (or a font size named `custom`) produces a class WordPress already puts on blocks. Rename each slug the check lists, in theme.json and wherever it is used.
 
 **Fix**
 

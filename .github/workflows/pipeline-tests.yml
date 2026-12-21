@@ -28,6 +28,8 @@ jobs:
               - 'pnpm-workspace.yaml'
               - 'bin/flavian.mjs'
               - 'scripts/indesign-fse/**'
+              # The token slug test imports WordPress's slug conversion from here.
+              - 'scripts/theme-token-auditor/check-token-slugs.mjs'
               - 'tests/fixtures/indesign/**'
               - '.github/workflows/pipeline-tests.yml'
 

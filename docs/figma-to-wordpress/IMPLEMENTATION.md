@@ -118,7 +118,7 @@ async function autoDetectDesignSystem(figmaFileKey) {
       fontSizes: {
         "xs": "12px",
         "base": "16px",
-        "2xl": "24px"
+        "xxl": "24px"
       },
       fontWeights: {
         "normal": 400,
@@ -286,10 +286,10 @@ const FALLBACK_DESIGN_TOKENS = {
     "base": "18px",
     "lg": "20px",
     "xl": "24px",
-    "2xl": "30px",
-    "3xl": "36px",
-    "4xl": "48px",
-    "5xl": "72px"
+    "xxl": "30px",
+    "xxxl": "36px",
+    "display": "48px",
+    "hero": "72px"
   },
   spacing: {
     "1": "4px",
@@ -502,7 +502,7 @@ function mapFontSizeToSlug(pxSize) {
     '16px': 'base',
     '18px': 'lg',
     '20px': 'xl',
-    '24px': '2xl'
+    '24px': 'xxl'
   };
   return sizes[pxSize] || 'base';
 }
@@ -555,7 +555,7 @@ function mapSpacingToSlug(pxSpacing) {
   <span aria-hidden="true" class="wp-block-cover__background"></span>
   <img class="wp-block-cover__image-background" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/images/hero.png" alt=""/>
   <div class="wp-block-cover__inner-container">
-    <!-- wp:heading {"level":1,"textColor":"white","fontSize":"3xl"} -->
+    <!-- wp:heading {"level":1,"textColor":"white","fontSize":"xxxl"} -->
     <h1 class="wp-block-heading">Welcome</h1>
     <!-- /wp:heading -->
   </div>

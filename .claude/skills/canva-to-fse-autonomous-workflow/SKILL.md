@@ -128,10 +128,10 @@ const FALLBACK_FONT_SIZES = [
   { slug: "medium", size: "18px", name: "Medium" },        // Large body
   { slug: "large", size: "20px", name: "Large" },          // Subheading
   { slug: "x-large", size: "24px", name: "Extra Large" },  // H4
-  { slug: "2x-large", size: "32px", name: "2X Large" },    // H3
-  { slug: "3x-large", size: "40px", name: "3X Large" },    // H2
-  { slug: "4x-large", size: "56px", name: "4X Large" },    // H1
-  { slug: "5x-large", size: "72px", name: "5X Large" }     // Hero heading
+  { slug: "xx-large", size: "32px", name: "2X Large" },    // H3
+  { slug: "xxx-large", size: "40px", name: "3X Large" },   // H2
+  { slug: "display", size: "56px", name: "Display" },      // H1
+  { slug: "hero", size: "72px", name: "Hero" }             // Hero heading
 ];
 ```
 
@@ -182,6 +182,21 @@ const FALLBACK_LAYOUT = {
 // Canva CSS has 5 colors, fallback has 13
 // Result: 5 Canva colors + 8 additional fallback colors = 13 total
 ```
+
+### Token Slug Rules (every token, fallback or extracted)
+
+WordPress does not always use a slug as written. It builds each preset's class and CSS variable from a rewritten form of the slug, and it keeps some class names for itself. A slug that breaks either rule renders wrong and nothing reports an error: headings fall back to the body size, or every block with a border colour takes its text colour from a palette entry.
+
+1. **Use slugs WordPress leaves unchanged.** Lowercase words and numbers joined by single hyphens, with no digit directly next to a letter. `xx-large`, `heading-1`, `neutral-900` and `50` are safe. `2x-large`, `2xl`, `h1` and `brand2` are not: WordPress turns `2x-large` into `2-x-large`, so `.has-2x-large-font-size` and `var(--wp--preset--font-size--2x-large)` match nothing. No capitals, underscores or spaces.
+2. **Never use these slugs.** Palette: `text`, `link`, `border`, `icon`, `inline`. Font size: `custom`. Each one produces a class WordPress core already puts on blocks. `.has-border-color` is on every block that has a border colour, so a palette slug `border` colours the text of all of them. Use names such as `body-text`, `link-accent` or `divider`.
+3. **Rename tokens from the design that break a rule** when you write theme.json, and use the new slug everywhere. A design variable called `2xl` becomes `xxl`; one called `border` becomes `divider`.
+4. **Run the check as soon as theme.json is written**, before any template:
+
+   ```bash
+   node scripts/theme-token-auditor/check-token-slugs.mjs themes/<theme-name>
+   ```
+
+   It must print `0 problem(s)`. `./scripts/validate-theme.sh` runs it as well and fails the theme on any finding.
 
 ## The Workflow
 
@@ -308,6 +323,7 @@ theme.json already created in Phase 1.2 - verify it exists:
 - Verify completeness (13+ colors, 9+ font sizes, 10+ spacing tokens)
 - Validate JSON syntax
 - Confirm NO placeholder values
+- Run `node scripts/theme-token-auditor/check-token-slugs.mjs themes/<theme-name>` and fix every slug it lists (see Token Slug Rules) before writing any template
 
 **Step 2.3: Create Theme Structure**
 

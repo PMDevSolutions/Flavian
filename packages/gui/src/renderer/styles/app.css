@@ -425,7 +425,7 @@ button:disabled {
   font-size: 12.5px;
 }
 
-/* Docker panel */
+/* Docker and Wix site panels */
 .button-row {
   display: flex;
   flex-wrap: wrap;
@@ -443,12 +443,17 @@ button:disabled {
   border-color: var(--accent);
 }
 
-.button-row select {
+.button-row select,
+.button-row input {
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 7px 10px;
   color: var(--text);
+}
+
+.button-row input {
+  min-width: 280px;
 }
 
 .status-table {

@@ -1,0 +1,8 @@
+{
+  "comment": "Renderer tests import panels (JSX + DOM) and run under node:test, so they need both type sets. Kept apart so tsconfig.node.json gains no DOM and tsconfig.web.json gains no Node globals.",
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src/renderer/vite-env.d.ts", "tests/renderer"]
+}

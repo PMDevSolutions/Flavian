@@ -14,7 +14,7 @@
     "build": "electron-vite build",
     "preview": "node scripts/run-electron-vite.mjs preview",
     "start": "node scripts/run-electron-vite.mjs preview",
-    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.renderer-tests.json --noEmit",
     "lint": "eslint .",
     "test": "node ../../scripts/run-node-tests.mjs \"tests/**/*.test.mts\" -- --import tsx",
     "smoke": "node tests/smoke/smoke.mjs",

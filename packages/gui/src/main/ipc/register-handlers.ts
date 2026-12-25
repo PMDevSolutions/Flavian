@@ -9,6 +9,7 @@ import type { PipelineInput, PipelineResult } from '../../shared/types/pipeline'
 import type { PrereqReport } from '../../shared/types/prerequisites';
 import type { QaArtifacts, QaScript } from '../../shared/types/qa';
 import type { ProjectRef } from '../../shared/types/project';
+import type { SiteCommand, WixSiteStatus } from '../../shared/types/site';
 import type { TaskSnapshot } from '../../shared/types/task';
 import type { TaskManager } from '../../core/task/task-manager';
 import { ChildProcessRunner } from '../../core/process/process-runner';
@@ -21,12 +22,17 @@ import { createPrereqRun } from '../../core/prerequisites/run-prerequisites';
 import { createInitRun } from '../../core/init/run-init';
 import { createPipelineRun } from '../../core/pipelines/pipeline-run';
 import { parseComposePs } from '../../core/docker/docker-status';
+import { listPlanDirs } from '../../core/project/list-plans';
 import { listThemeDirs } from '../../core/project/list-themes';
 import { validateRepoRoot } from '../../core/project/locate-root';
 import { discoverQaArtifacts } from '../../core/qa/discover';
 import { readImageDataUrl, readTextArtifact } from '../../core/fs/read-artifact';
+import { readSiteStatus } from '../../core/wix/site-status';
 import { saveSettings } from '../settings';
+import { siteVars } from './site-vars';
 import type { TaskBridge } from './task-bridge';
+
+export { siteVars };
 
 /** Mutable holder so the user can switch the active project at runtime. */
 export interface ProjectContext {
@@ -159,6 +165,25 @@ export function registerHandlers(deps: HandlerDeps): void {
   });
 
   ipcMain.handle(IPC.listThemes, (): Promise<string[]> => listThemeDirs(root()));
+
+  ipcMain.handle(
+    IPC.siteRun,
+    async (_event, command: SiteCommand, arg?: string): Promise<{ taskId: string }> => {
+      const step = getStep(getScreen(manifest, 'site'), command);
+      const spec = await buildCommandSpec(commands, root(), step.command, siteVars(command, arg));
+      const task = deps.taskManager.create({
+        kind: step.taskKind,
+        run: (onEvent) => runner.run(spec, onEvent),
+      });
+      deps.bridge.attach(task);
+      task.start();
+      return { taskId: task.id };
+    },
+  );
+
+  ipcMain.handle(IPC.siteStatus, (): Promise<WixSiteStatus> => readSiteStatus(root()));
+
+  ipcMain.handle(IPC.listPlans, (): Promise<string[]> => listPlanDirs(root()));
 
   ipcMain.handle(IPC.pipelineRun, async (_event, input: PipelineInput): Promise<{ taskId: string }> => {
     const step = getStep(getScreen(manifest, 'pipeline'), input.kind);

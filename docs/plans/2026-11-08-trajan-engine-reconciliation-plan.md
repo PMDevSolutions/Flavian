@@ -63,13 +63,13 @@
 - Consumes: `SiteCommand`, `WixSiteStatus` (Task 1).
 - Produces: `parseEnv(text: string): Record<string, string>`; `siteStatusFromEnv(env, hasEnvFile: boolean, editorSessionCaptured: boolean): WixSiteStatus`; `readSiteStatus(repoRoot: string): Promise<WixSiteStatus>`; `listPlanDirs(repoRoot: string): Promise<string[]>`; IPC `siteRun`, `siteStatus`, `listPlans`; bridge `runSite(command: SiteCommand, arg?: string): Promise<{ taskId: string }>`, `getSiteStatus(): Promise<WixSiteStatus>`, `listPlans(): Promise<string[]>`; `SCREEN_PANELS: Readonly<Record<string, () => JSX.Element>>` with keys `prereq, wizard, docker, site, pipeline, qa`; `siteVars(command: SiteCommand, arg: string | undefined): Record<string, string>` exported from `register-handlers.ts`.
 
-- [ ] **Step 1: Port the two core tests** from Vespasian unchanged; run them: FAIL, modules missing.
-- [ ] **Step 2: Port `site-status.ts` and `list-plans.ts`** verbatim; run the tests: PASS.
-- [ ] **Step 3: Write `tests/main/site-handlers.test.mts`** for `siteVars`: `siteVars('use', 'abc')` deep-equals `{ siteId: 'abc' }`, `siteVars('apply', 'landing')` deep-equals `{ plan: 'landing' }`, `siteVars('list', undefined)` deep-equals `{}`. Run: FAIL, no export.
-- [ ] **Step 4: Add the IPC** (`siteRun: 'flavian:site:run'`, `siteStatus: 'flavian:site:status'`, `listPlans: 'flavian:project:plans'`), the three bridge methods in `types/ipc.ts`, preload and `bridge.ts`, and the three handlers in `register-handlers.ts` modelled on `dockerRun`, `dockerStatus` and `listThemes`, with `siteVars` doing the placeholder mapping. Run Step 3's test: PASS.
-- [ ] **Step 5: Write `tests/renderer/screen-panels.test.mts`**: for every manifest in `PRODUCTS`, every `screen.id` is a key of `SCREEN_PANELS`. Run: FAIL, module missing.
-- [ ] **Step 6: Create `screen-panels.tsx`** exporting `SCREEN_PANELS`, port `SitePanel.tsx`, and make `App.tsx` render `SCREEN_PANELS[view]` instead of the five `view === …` lines. If a panel reads `window` at import time, move that read inside the component. Run Step 5's test: PASS.
-- [ ] **Step 7: Full gates** (`lint`, `typecheck`, `test`, `build`, `smoke`), then commit `feat(gui): port the Wix-site screen from Vespasian (#187)`.
+- [x] **Step 1: Port the two core tests** from Vespasian unchanged; run them: FAIL, modules missing.
+- [x] **Step 2: Port `site-status.ts` and `list-plans.ts`** verbatim; run the tests: PASS.
+- [x] **Step 3: Write `tests/main/site-handlers.test.mts`** for `siteVars`: `siteVars('use', 'abc')` deep-equals `{ siteId: 'abc' }`, `siteVars('apply', 'landing')` deep-equals `{ plan: 'landing' }`, `siteVars('list', undefined)` deep-equals `{}`. Run: FAIL, no export.
+- [x] **Step 4: Add the IPC** (`siteRun: 'flavian:site:run'`, `siteStatus: 'flavian:site:status'`, `listPlans: 'flavian:project:plans'`), the three bridge methods in `types/ipc.ts`, preload and `bridge.ts`, and the three handlers in `register-handlers.ts` modelled on `dockerRun`, `dockerStatus` and `listThemes`, with `siteVars` doing the placeholder mapping. Run Step 3's test: PASS.
+- [x] **Step 5: Write `tests/renderer/screen-panels.test.mts`**: for every manifest in `PRODUCTS`, every `screen.id` is a key of `SCREEN_PANELS`. Run: FAIL, module missing.
+- [x] **Step 6: Create `screen-panels.tsx`** exporting `SCREEN_PANELS`, port `SitePanel.tsx`, and make `App.tsx` render `SCREEN_PANELS[view]` instead of the five `view === …` lines. If a panel reads `window` at import time, move that read inside the component. Run Step 5's test: PASS.
+- [x] **Step 7: Full gates** (`lint`, `typecheck`, `test`, `build`, `smoke`), then commit `feat(gui): port the Wix-site screen from Vespasian (#187)`.
 
 ### Task 3a: `fillTemplate` drops empty sole placeholders
 

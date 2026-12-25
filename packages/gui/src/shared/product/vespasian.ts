@@ -1,7 +1,7 @@
 /**
  * Ported verbatim from PMDevSolutions/Vespasian packages/gui (main ed0696c, 2026-11-04) for the
  * Trajan reconciliation (#187). Keep it in step with the fork until Vespasian#40 retires the
- * fork; the `site` screen renders here once the reconciliation plan ports its panel.
+ * fork; the `site` screen renders through src/renderer/components/SitePanel.tsx.
  *
  * The Vespasian product manifest — the single declarative catalog of everything
  * product-specific the GUI shows and runs. Vespasian converts designs

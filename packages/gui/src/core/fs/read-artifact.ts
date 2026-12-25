@@ -4,6 +4,11 @@ import { isAbsolute, relative, resolve } from 'node:path';
 /** Repo-relative directories the renderer is allowed to read QA artifacts from. */
 const ALLOWED_DIRS = ['tests/visual', '.claude/visual-qa', '.lighthouseci'];
 
+/** Whether a repo-relative path (forward slashes) is one of those directories or sits under one. */
+export function isArtifactPath(rel: string): boolean {
+  return ALLOWED_DIRS.some((dir) => rel === dir || rel.startsWith(`${dir}/`));
+}
+
 /**
  * Resolve a renderer-supplied relative path safely under repoRoot: it must stay
  * within the repo, sit under an allowlisted artifact directory, and match the
@@ -13,7 +18,7 @@ function safeResolve(repoRoot: string, relPath: string, allowedExt: RegExp): str
   const target = resolve(repoRoot, relPath);
   const rel = relative(repoRoot, target).replace(/\\/g, '/');
   if (rel === '' || rel.startsWith('../') || isAbsolute(rel)) return null;
-  if (!ALLOWED_DIRS.some((dir) => rel === dir || rel.startsWith(`${dir}/`))) return null;
+  if (!isArtifactPath(rel)) return null;
   if (!allowedExt.test(rel)) return null;
   return target;
 }

@@ -1,9 +1,12 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import type { ScreenExtras } from '../../shared/product/manifest';
 import type {
   DesignComparison,
   LighthouseSummary,
   QaArtifacts,
+  QaGallery,
+  QaReport,
   VisualReport,
   VisualResult,
 } from '../../shared/types/qa';
@@ -106,8 +109,37 @@ async function listPngs(dir: string): Promise<string[]> {
   }
 }
 
-/** Discover whatever QA artifacts exist on disk for the project. */
-export async function discoverQaArtifacts(repoRoot: string): Promise<QaArtifacts> {
+/** The declared reports that exist, in declared order. */
+async function findReports(repoRoot: string, declared: ScreenExtras['qaReports'] = []): Promise<QaReport[]> {
+  const found: QaReport[] = [];
+  for (const { title, relPath } of declared) {
+    if (await exists(join(repoRoot, ...relPath.split('/')))) found.push({ title, relPath });
+  }
+  return found;
+}
+
+/** The declared galleries that hold at least one PNG, in declared order. */
+async function findGalleries(
+  repoRoot: string,
+  declared: ScreenExtras['qaGalleries'] = [],
+): Promise<QaGallery[]> {
+  const found: QaGallery[] = [];
+  for (const { title, relDir } of declared) {
+    const images = (await listPngs(join(repoRoot, ...relDir.split('/')))).map((f) => `${relDir}/${f}`);
+    if (images.length > 0) found.push({ title, relDir, images });
+  }
+  return found;
+}
+
+/**
+ * Discover whatever QA artifacts exist on disk for the project: the fixed set every product may
+ * have (pixel-diff report, Lighthouse assertions, design pairs, the QA agent's report) and the
+ * reports and galleries the product's QA screen declares in its manifest extras.
+ */
+export async function discoverQaArtifacts(
+  repoRoot: string,
+  extras: ScreenExtras | undefined,
+): Promise<QaArtifacts> {
   const rawVisual = await readJson<RawVisualReport>(
     join(repoRoot, 'tests', 'visual', 'report.json'),
   );
@@ -129,5 +161,7 @@ export async function discoverQaArtifacts(repoRoot: string): Promise<QaArtifacts
     lighthouse: Array.isArray(rawLh) ? mapLighthouse(rawLh) : null,
     design,
     qaReportPath,
+    reports: await findReports(repoRoot, extras?.qaReports),
+    galleries: await findGalleries(repoRoot, extras?.qaGalleries),
   };
 }

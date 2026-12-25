@@ -15,6 +15,7 @@ import { flavianManifest } from '../../../src/shared/product/flavian';
 import { vespasianManifest } from '../../../src/shared/product/vespasian';
 import { inputError, templatePlaceholders } from '../../../src/shared/product/step-inputs';
 import { streamResultParser } from '../../../src/core/product/parsers';
+import { isArtifactPath } from '../../../src/core/fs/read-artifact';
 
 // Stage 4 of docs/GUI-PLATFORM.md (issue #187): the Flavian, Aurelius and Vespasian manifests
 // type-check against one contract and live in one registry. These tests pin the registry and
@@ -210,6 +211,18 @@ for (const manifest of Object.values(PRODUCTS)) {
         if (defaultValue) assert.equal(inputError(input, defaultValue), null, `${screen.id} {${input.name}}`);
       }
     }
+  });
+
+  test(`${name}: every declared QA report and gallery is somewhere the app may read`, () => {
+    const { qaReports = [], qaGalleries = [] } = getScreen(manifest, 'qa').extras ?? {};
+    for (const { title, relPath } of qaReports) {
+      assert.ok(isArtifactPath(relPath) && /\.(md|txt)$/.test(relPath), `${title}: ${relPath}`);
+    }
+    for (const { title, relDir } of qaGalleries) {
+      assert.ok(isArtifactPath(relDir) && !relDir.endsWith('/'), `${title}: ${relDir}`);
+    }
+    const titles = [...qaReports, ...qaGalleries].map((a) => a.title);
+    assert.equal(new Set(titles).size, titles.length, 'titles are the list keys, so they are unique');
   });
 
   test(`${name}: success exit codes always include 0`, () => {

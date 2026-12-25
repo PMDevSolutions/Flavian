@@ -240,6 +240,11 @@ export const flavianManifest: ProductManifest = {
       navLabel: 'Visual QA',
       title: 'Visual QA',
       prerequisites: [{ kind: 'project' }],
+      extras: {
+        intro:
+          'Run visual regression and Lighthouse, then review the artifacts. These need a running, ' +
+          'seeded WordPress site (start it from the WordPress tab).',
+      },
       steps: [
         {
           id: 'visual:diff' satisfies QaScript,

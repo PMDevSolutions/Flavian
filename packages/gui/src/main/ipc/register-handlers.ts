@@ -233,7 +233,10 @@ export function registerHandlers(deps: HandlerDeps): void {
     return result;
   });
 
-  ipcMain.handle(IPC.qaArtifacts, (): Promise<QaArtifacts> => discoverQaArtifacts(root()));
+  ipcMain.handle(
+    IPC.qaArtifacts,
+    (): Promise<QaArtifacts> => discoverQaArtifacts(root(), getScreen(manifest, 'qa').extras),
+  );
 
   ipcMain.handle(IPC.qaImage, (_event, relPath: string): Promise<string | null> =>
     readImageDataUrl(root(), relPath),

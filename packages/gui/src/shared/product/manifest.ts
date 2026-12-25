@@ -153,7 +153,7 @@ export interface ScreenExtras {
   readonly frameworks?: readonly { readonly id: string; readonly label: string }[];
   /** Pipeline screen: per-kind reference docs (repo-relative). */
   readonly docs?: Readonly<Record<string, string>>;
-  /** Pipeline screen: the paragraph above the form. `code` and **strong** spans are rendered. */
+  /** Pipeline and QA screens: the paragraph under the title. `code` and **strong** spans are rendered. */
   readonly intro?: string;
   /** Pipeline screen: what the slug is called here, for the steps with `slug` in `derivedVars`. */
   readonly slugField?: { readonly label: string; readonly placeholder: string };
@@ -161,6 +161,13 @@ export interface ScreenExtras {
   readonly output?: string;
   /** Pipeline screen: the docs offered when a run fails (repo-relative). */
   readonly helpDocs?: readonly { readonly label: string; readonly path: string }[];
+  /**
+   * QA screen: text reports the product's QA scripts write, shown when present. Repo-relative,
+   * under one of the directories the app may read (core/fs/read-artifact).
+   */
+  readonly qaReports?: readonly { readonly title: string; readonly relPath: string }[];
+  /** QA screen: directories of PNGs the QA scripts write, each shown as a gallery when it holds any. */
+  readonly qaGalleries?: readonly { readonly title: string; readonly relDir: string }[];
 }
 
 /** A screen in the shell: a nav entry plus the steps it can run. */

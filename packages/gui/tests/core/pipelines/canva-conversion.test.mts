@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPipelineRun } from '../../../src/core/pipelines/pipeline-run';
 import { CommandBuilder } from '../../../src/core/shell/command-builder';
-import { getScreen, getStep, initModuleDir } from '../../../src/shared/product';
 import { flavianManifest } from '../../../src/shared/product/flavian';
 import type { ShellResolver } from '../../../src/core/shell/shell-resolver';
 import type { ProcessEvent, ProcessRunner } from '../../../src/core/process/runner-types';
@@ -48,11 +47,10 @@ test('Convert design → Canva builds the theme and leaves the project .env alon
 
   const run = await createPipelineRun({
     repoRoot: project,
-    input: { kind: 'canva', slug: 'second-design', canvaExport: CANVA_EXPORT },
+    manifest: flavianManifest,
+    input: { kind: 'canva', slug: 'second-design', values: { canvaExport: CANVA_EXPORT } },
     runner: neverSpawns,
     commands: new CommandBuilder(fakeShell),
-    command: getStep(getScreen(flavianManifest, 'pipeline'), 'canva').command,
-    initModuleDir: initModuleDir(flavianManifest),
   });
   const log: string[] = [];
   run.run((event: ProcessEvent) => {

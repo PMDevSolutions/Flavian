@@ -1,7 +1,8 @@
 /**
- * Ported verbatim from PMDevSolutions/Vespasian packages/gui (main ed0696c, 2026-11-04) for the
- * Trajan reconciliation (#187). Keep it in step with the fork until Vespasian#40 retires the
- * fork; the `site` screen renders through src/renderer/components/SitePanel.tsx.
+ * Ported from PMDevSolutions/Vespasian packages/gui (main ed0696c, 2026-11-04) for the Trajan
+ * reconciliation (#187). Keep it in step with the fork until Vespasian#40 retires the fork. The
+ * `inputs` and the pipeline screen's copy come from the fork's PipelinePanel.tsx; the `site`
+ * screen renders through src/renderer/components/SitePanel.tsx.
  *
  * The Vespasian product manifest — the single declarative catalog of everything
  * product-specific the GUI shows and runs. Vespasian converts designs
@@ -137,10 +138,12 @@ export const vespasianManifest: ProductManifest = {
         },
         {
           ...site('use', 'Connect site', 'target', ['site', 'use', '{siteId}']),
+          derivedVars: ['siteId'],
           cta: 'Connect',
         },
         {
           ...site('apply', 'Apply plan', 'build', ['apply', '{plan}']),
+          derivedVars: ['plan'],
           cta: 'Apply',
           prerequisites: [
             { kind: 'project' },
@@ -176,13 +179,42 @@ export const vespasianManifest: ProductManifest = {
           canva: 'docs/canva-to-wix/README.md',
           indesign: 'docs/pipelines/indesign.md',
         },
+        intro:
+          'Turn a design into a live Wix Studio site. Figma and Canva run as autonomous Claude Code ' +
+          'workflows (compile the BuildPlan, apply, QA); InDesign runs the deterministic ' +
+          '`vespasian pipeline indesign` CLI, which compiles a plan you then apply from the ' +
+          '**Wix site** tab.',
+        slugField: { label: 'Site slug', placeholder: 'my-site' },
+        output: 'Plan artifacts: `.vespasian/plans/{slug}/`',
+        helpDocs: [
+          { label: 'Common failures & fixes', path: 'docs/COMMON-FAILURES-FIXES.md' },
+          { label: 'Troubleshooting guide', path: 'docs/TROUBLESHOOTING.md' },
+        ],
       },
       steps: [
         {
           id: 'figma' satisfies PipelineKind,
           label: 'Figma',
+          cta: 'Launch conversion',
           taskKind: 'pipeline:figma',
           command: { exec: 'claude', argsTemplate: ['-p', FIGMA_PROMPT] },
+          inputs: [
+            {
+              name: 'figmaUrl',
+              label: 'Figma file URL (Dev Mode)',
+              kind: 'url',
+              required: true,
+              placeholder: 'https://www.figma.com/design/…',
+              pattern: {
+                source: '^https?://(www\\.)?figma\\.com/',
+                message: 'Enter a valid figma.com URL.',
+              },
+              hint:
+                'Figma conversion needs **Figma Dev Mode** (a Figma Professional plan or higher) and ' +
+                'opens a headless Claude Code session — Claude Code with Figma access must be configured.',
+            },
+          ],
+          derivedVars: ['slug'],
           prerequisites: [
             { kind: 'project' },
             {
@@ -195,8 +227,22 @@ export const vespasianManifest: ProductManifest = {
         {
           id: 'canva' satisfies PipelineKind,
           label: 'Canva',
+          cta: 'Launch conversion',
           taskKind: 'pipeline:canva',
           command: { exec: 'claude', argsTemplate: ['-p', CANVA_PROMPT] },
+          inputs: [
+            {
+              name: 'canvaExport',
+              label: 'Canva export directory',
+              kind: 'directory',
+              required: true,
+              placeholder: './canva-export',
+              hint:
+                'Canva conversion opens a headless Claude Code session that reads the exported ' +
+                'HTML/CSS and drives the canva-to-wix workflow.',
+            },
+          ],
+          derivedVars: ['slug'],
           prerequisites: [
             { kind: 'project' },
             {
@@ -209,12 +255,24 @@ export const vespasianManifest: ProductManifest = {
         {
           id: 'indesign' satisfies PipelineKind,
           label: 'InDesign',
+          cta: 'Launch conversion',
           taskKind: 'pipeline:indesign',
           command: {
             exec: 'nodeBin',
             script: 'bin/vespasian.mjs',
             argsTemplate: ['pipeline', 'indesign', '{file}', '--slug', '{slug}'],
           },
+          inputs: [
+            {
+              name: 'file',
+              label: 'InDesign file (.idml or .pdf)',
+              kind: 'file',
+              required: true,
+              placeholder: './brochure.idml',
+              extensions: ['idml', 'pdf'],
+            },
+          ],
+          derivedVars: ['slug'],
           prerequisites: [{ kind: 'project' }],
         },
       ],

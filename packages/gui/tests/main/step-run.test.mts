@@ -4,6 +4,7 @@ import { resolveRunnableStep } from '../../src/main/ipc/runnable-step';
 import { buildCommandSpec } from '../../src/core/product/command-spec';
 import { CommandBuilder } from '../../src/core/shell/command-builder';
 import { PRODUCTS } from '../../src/shared/product';
+import { stepVars } from '../../src/shared/product/step-inputs';
 import { flavianManifest } from '../../src/shared/product/flavian';
 
 // runStep runs any script-backed step of the active manifest. The `module` and `delegate`
@@ -35,6 +36,20 @@ test('a delegate step is refused: Canva runs through its own flow', () => {
 test('an unknown screen or step is refused', () => {
   assert.throws(() => resolveRunnableStep(flavianManifest, 'site', 'list'), /has no "site" screen/);
   assert.throws(() => resolveRunnableStep(flavianManifest, 'qa', 'nope'), /has no "nope" step/);
+});
+
+test('a step with a declared input is refused without it, and gets it as an argument with it', async () => {
+  const step = resolveRunnableStep(PRODUCTS.aurelius, 'qa', 'cross-browser');
+  assert.throws(() => stepVars(step, {}), { message: 'App URL is required.' });
+  assert.throws(() => stepVars(step, { url: 'localhost:3000' }), { message: 'Enter an http(s) URL.' });
+
+  const commands = new CommandBuilder({
+    resolveBash: async () => 'bash',
+    resolveTool: async () => null,
+  });
+  const vars = stepVars(step, { url: ' http://localhost:5173 ' });
+  const spec = await buildCommandSpec(commands, '/repo', step.command, vars);
+  assert.deepEqual(spec.args.slice(1), ['compare', 'http://localhost:5173']);
 });
 
 test('in every manifest it accepts exactly the steps buildCommandSpec can build', async () => {

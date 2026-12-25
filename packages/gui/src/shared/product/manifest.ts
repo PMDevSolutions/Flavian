@@ -77,6 +77,29 @@ export type Prerequisite =
   | { readonly kind: 'service'; readonly service: string; readonly hint: string };
 
 /**
+ * One value a step asks the user for, rendered as a form field and filled into the step's
+ * `{name}` placeholder. The rules it declares are checked twice with the same code
+ * (./step-inputs): by the form, and by the main process before it starts anything.
+ */
+export interface StepInput {
+  /** The placeholder this value fills, and its key in the values bag. */
+  readonly name: string;
+  readonly label: string;
+  /** `file` and `directory` add a native picker next to the text box. */
+  readonly kind: 'text' | 'url' | 'file' | 'directory';
+  readonly required?: boolean;
+  readonly placeholder?: string;
+  /** What the form starts with. */
+  readonly defaultValue?: string;
+  /** A regular expression the trimmed value must match, ignoring case, and what to say when it does not. */
+  readonly pattern?: { readonly source: string; readonly message: string };
+  /** `file` only: the extensions the picker offers, without the dot. Absent means any file. */
+  readonly extensions?: readonly string[];
+  /** A note under the field. `code` and **strong** spans are rendered. */
+  readonly hint?: string;
+}
+
+/**
  * One operation a screen can run. `id` reuses the screen's own vocabulary — a
  * DockerCommand for the WordPress screen, a SiteCommand for the Wix-site screen, a
  * QaScript for QA, a PipelineKind for conversions — so a step *is* the thing the engine
@@ -95,6 +118,13 @@ export interface ProductStep {
   readonly group?: string;
   /** How to build and run the command. */
   readonly command: CommandDescriptor;
+  /** What the user fills in before this step can run, in display order. */
+  readonly inputs?: readonly StepInput[];
+  /**
+   * Placeholders the screen fills by itself: from its own picker or form, or the pipeline
+   * screen's slug field. Every placeholder of `argsTemplate` is in `inputs` or here.
+   */
+  readonly derivedVars?: readonly string[];
   /** Which parser turns the command's output into a structured result (if any). */
   readonly parser?: ParserKey;
   /** Exit codes the engine treats as task-success. Default `[0]`; prereq allows `[0, 1]`. */
@@ -109,7 +139,10 @@ export interface ProductStep {
  * panel that renders them is product-specific.
  */
 export interface ScreenExtras {
-  /** Any screen: external links (the WordPress screen shows them once a container is up). */
+  /**
+   * Any screen: external links. The WordPress screen shows them once a container is up, the
+   * pipeline screen next to its reference doc.
+   */
   readonly links?: readonly { readonly label: string; readonly url: string }[];
   /**
    * Wizard screen, module-backed products: the theme starters offered. Absent means the app's
@@ -120,6 +153,14 @@ export interface ScreenExtras {
   readonly frameworks?: readonly { readonly id: string; readonly label: string }[];
   /** Pipeline screen: per-kind reference docs (repo-relative). */
   readonly docs?: Readonly<Record<string, string>>;
+  /** Pipeline screen: the paragraph above the form. `code` and **strong** spans are rendered. */
+  readonly intro?: string;
+  /** Pipeline screen: what the slug is called here, for the steps with `slug` in `derivedVars`. */
+  readonly slugField?: { readonly label: string; readonly placeholder: string };
+  /** Pipeline screen: where a finished run left its result. `{slug}` is filled in; spans as in `intro`. */
+  readonly output?: string;
+  /** Pipeline screen: the docs offered when a run fails (repo-relative). */
+  readonly helpDocs?: readonly { readonly label: string; readonly path: string }[];
 }
 
 /** A screen in the shell: a nav entry plus the steps it can run. */

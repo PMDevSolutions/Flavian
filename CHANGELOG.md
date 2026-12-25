@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0](https://github.com/PMDevSolutions/Flavian/compare/v2.2.8...v2.3.0) (2026-12-25)
+
+
+### Added
+
+* **gui:** build identity from GUI_PRODUCT ([8a006ed](https://github.com/PMDevSolutions/Flavian/commit/8a006ed5b94d5a240abcda1569c832b726cd6fda))
+* **gui:** declare QA artifacts per product ([108a500](https://github.com/PMDevSolutions/Flavian/commit/108a50079c55e48e45cce45f8d1cddc611c5ead0))
+* **gui:** declare QA artifacts per product ([1e30758](https://github.com/PMDevSolutions/Flavian/commit/1e3075854aac7de93c249959f10fe3b139d7d2da))
+* **gui:** pipeline inputs declared in the manifest ([2b128a5](https://github.com/PMDevSolutions/Flavian/commit/2b128a5a731a9fe4b5fa67be4763d532cfceb0a4))
+* **gui:** pipeline inputs declared in the manifest ([01a2b17](https://github.com/PMDevSolutions/Flavian/commit/01a2b17e175b40986e992195bfca5424347de600))
+* **gui:** port the Wix-site screen from Vespasian ([ca86fbf](https://github.com/PMDevSolutions/Flavian/commit/ca86fbf5b2a6e8c59a462431cc2fa8aca24921c9))
+* **gui:** port the Wix-site screen from Vespasian ([2c0b59d](https://github.com/PMDevSolutions/Flavian/commit/2c0b59d9ceb37527d199d3ffd8b38aa99c283958))
+* **gui:** product-neutral transport and build identity ([d4ef5f1](https://github.com/PMDevSolutions/Flavian/commit/d4ef5f1b223a12b42ca80a3dee268dfb2e2e6973))
+* **gui:** render extra prerequisite steps from the manifest ([2753151](https://github.com/PMDevSolutions/Flavian/commit/2753151b9736cae4fdb188a75bfe6e41e0bfae3f))
+* **gui:** render extra prerequisite steps from the manifest ([b893d62](https://github.com/PMDevSolutions/Flavian/commit/b893d62cf2c73b9cc031af6327e84ed4c603c83f))
+* **gui:** run any manifest step through one IPC ([b45448c](https://github.com/PMDevSolutions/Flavian/commit/b45448c24cd31e164c96c9d665b64bf3a5137d79))
+* **gui:** run any manifest step through one IPC ([c5f0508](https://github.com/PMDevSolutions/Flavian/commit/c5f0508a4616585f06767770f95625e4771cf141))
+* **gui:** script-backed setup wizard driven by the manifest ([3a4fc41](https://github.com/PMDevSolutions/Flavian/commit/3a4fc41ef942c87bbb97a638ec360e9d5f795517))
+* **gui:** script-backed setup wizard driven by the manifest ([10f017d](https://github.com/PMDevSolutions/Flavian/commit/10f017dccfa8e8d15f830e8642c616461246242c))
+
+
+### Fixed
+
+* **gui:** drop empty sole placeholders from command templates ([16270b7](https://github.com/PMDevSolutions/Flavian/commit/16270b71ae688fcfae8237649bbf0409d3a348bb))
+* **gui:** drop empty sole placeholders from command templates ([4e7e451](https://github.com/PMDevSolutions/Flavian/commit/4e7e451bec96c43c5e66147df78928c6e9e80833))
+
 ## [2.2.8](https://github.com/PMDevSolutions/Flavian/compare/v2.2.7...v2.2.8) (2026-12-21)
 
 

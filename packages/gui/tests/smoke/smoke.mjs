@@ -3,11 +3,16 @@
 // gate). Requires `electron-vite build` to have produced out/ first.
 //
 // Run: pnpm --filter @flavian/gui build && pnpm --filter @flavian/gui smoke
-// In headless CI (Linux), wrap with `xvfb-run`.
+// In headless CI (Linux), wrap with `xvfb-run`. The script runs under tsx (see the `smoke`
+// script) so it can read what to expect from the active product manifest.
 import { _electron as electron } from 'playwright';
 import { strict as assert } from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { electronLaunchArgs, electronLaunchEnv } from '../../scripts/launch-flags.mjs';
+import { activeManifest, getScreen } from '../../src/shared/product/index.ts';
+
+const { displayName } = activeManifest;
+const firstScreen = getScreen(activeManifest, activeManifest.screens[0].id).navLabel;
 
 const mainPath = fileURLToPath(new URL('../../out/main/index.js', import.meta.url));
 
@@ -21,16 +26,17 @@ try {
   const win = await app.firstWindow();
   await win.waitForLoadState('domcontentloaded');
 
-  // The shell always renders the "Flavian" brand; content is either the default
-  // Prerequisites view (when a project is found) or the "Open a Flavian project" gate.
+  // The shell always renders the product's name as its brand; content is either the first
+  // screen (when a project is found) or the "Open a <product> project" gate.
   await win.waitForSelector('.brand', { timeout: 30_000 });
   const brand = ((await win.textContent('.brand')) ?? '').trim();
-  assert.equal(brand, 'Flavian', 'app shell (brand) did not render');
+  assert.equal(brand, displayName, 'app shell (brand) did not render the active product');
+  assert.equal(await win.title(), displayName, 'the window is not titled after the active product');
 
   const body = (await win.textContent('body')) ?? '';
   assert.ok(
-    /Prerequisites|Open a Flavian project/.test(body),
-    'expected the setup view (Prerequisites) or the project gate',
+    body.includes(firstScreen) || body.includes(`Open a ${displayName} project`),
+    `expected the setup view (${firstScreen}) or the project gate`,
   );
 
   console.log('smoke: GUI launched and reached the setup view');

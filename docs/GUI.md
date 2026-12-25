@@ -108,7 +108,7 @@ React + React-Hooks rules for the renderer. Type-checking stays in `tsc`.
 pnpm gui:package   # electron-vite build && electron-builder
 ```
 
-Config: `packages/gui/electron-builder.yml` (targets: NSIS on Windows, DMG on macOS,
+Config: `packages/gui/electron-builder.cjs` (targets: NSIS on Windows, DMG on macOS,
 AppImage on Linux; output to `packages/gui/dist/`). Windows produces
 `dist/Flavian Setup <version>.exe` (installer) plus a runnable `dist/win-unpacked/`.
 
@@ -183,7 +183,7 @@ launcher this package owns passes it on Linux (issue #190):
   which forwards the switch to Electron after electron-vite's `--` separator;
 - the smoke test (`tests/smoke/smoke.mjs`) launches with it, so CI under Xvfb and a local Wayland
   session start the app the same way;
-- the packaged AppImage carries it in `appImage.executableArgs` (`electron-builder.yml`), together
+- the packaged AppImage carries it in `appImage.executableArgs` (`electron-builder.cjs`), together
   with the `--no-sandbox` default that setting `executableArgs` would otherwise drop.
 
 - any other launcher (a bare `electron out/main/index.js`, the binary in `dist/linux-unpacked/`, an

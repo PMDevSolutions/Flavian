@@ -26,7 +26,7 @@ name: GUI Release Build
 #                        Without a tag: a dry run that builds everything and keeps the
 #                        installers as workflow artifacts only.
 #
-# Builds are unsigned (packages/gui/electron-builder.yml, docs/GUI.md).
+# Builds are unsigned (packages/gui/electron-builder.cjs, docs/GUI.md).
 
 on:
   workflow_call:
@@ -144,7 +144,7 @@ jobs:
 
       - name: Package installer
         # --publish never: the upload below is the only publishing step. No signing
-        # identity is looked up (no certificates in CI; see electron-builder.yml).
+        # identity is looked up (no certificates in CI; see electron-builder.cjs).
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: pnpm --filter @flavian/gui exec electron-builder --publish never ${{ matrix.builder_args }}

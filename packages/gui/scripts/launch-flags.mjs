@@ -1,7 +1,7 @@
 /**
  * Electron launch flags shared by every launcher this package owns: the dev/preview
  * runner (run-electron-vite.mjs) and the smoke test. The packaged Linux app gets the same
- * flags from electron-builder.yml (appImage.executableArgs).
+ * flags from electron-builder.cjs (appImage.executableArgs).
  *
  * Why: Electron 42 selects its Ozone (display) backend before any main-process JavaScript
  * runs, picks Wayland on a Wayland session, and then segfaults creating its first window on

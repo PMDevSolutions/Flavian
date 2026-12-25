@@ -17,7 +17,7 @@
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.renderer-tests.json --noEmit",
     "lint": "eslint .",
     "test": "node ../../scripts/run-node-tests.mjs \"tests/**/*.test.mts\" -- --import tsx",
-    "smoke": "node tests/smoke/smoke.mjs",
+    "smoke": "node --import tsx tests/smoke/smoke.mjs",
     "package": "electron-vite build && electron-builder"
   },
   "dependencies": {
@@ -36,7 +36,6 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "js-yaml": "^5.5.0",
     "playwright": "1.60.0",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",

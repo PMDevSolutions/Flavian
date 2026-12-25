@@ -3,6 +3,7 @@ import { isAbsolute, relative, resolve } from 'node:path';
 import { IPC } from '../../shared/ipc-channels';
 import type { ProductManifest, ScreenId } from '../../shared/product/manifest';
 import { getScreen, getStep, initModuleDir, soleStep, supportsInitForm } from '../../shared/product';
+import { stepVars } from '../../shared/product/step-inputs';
 import type { DockerCommand, DockerService } from '../../shared/types/docker';
 import type { InitInput, InitResult } from '../../shared/types/init';
 import type { PipelineInput, PipelineResult } from '../../shared/types/pipeline';
@@ -156,7 +157,7 @@ export function registerHandlers(deps: HandlerDeps): void {
       vars?: Record<string, string>,
     ): Promise<{ taskId: string }> => {
       const step = resolveRunnableStep(manifest, screenId, stepId);
-      const spec = await buildCommandSpec(commands, root(), step.command, vars);
+      const spec = await buildCommandSpec(commands, root(), step.command, stepVars(step, vars ?? {}));
       const task = deps.taskManager.create({
         kind: step.taskKind,
         run: (onEvent) => runner.run(spec, onEvent),
@@ -214,11 +215,10 @@ export function registerHandlers(deps: HandlerDeps): void {
     const step = getStep(getScreen(manifest, 'pipeline'), input.kind);
     const pipeline = await createPipelineRun({
       repoRoot: root(),
+      manifest,
       input,
       runner,
       commands,
-      command: step.command,
-      initModuleDir: initModuleDir(manifest),
     });
     const task = deps.taskManager.create({ kind: step.taskKind, run: pipeline.run });
     deps.bridge.attach(task);

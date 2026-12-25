@@ -1,53 +1,50 @@
-import { useState } from 'react';
-import { activeManifest, getScreen } from '../../shared/product';
-import type { PipelineInput, PipelineKind } from '../../shared/types/pipeline';
+import { Fragment, useState } from 'react';
+import { activeManifest, getScreen, getStep, hasStep } from '../../shared/product';
+import { firstInputError, initialValues } from '../../shared/product/step-inputs';
 import { bridge } from '../api/bridge';
 import { usePipeline } from '../hooks/usePipeline';
 import { useTaskStream } from '../hooks/useTaskStream';
+import { InlineText } from './InlineText';
 import { LogStream } from './LogStream';
+import { StepInputFields } from './StepInputFields';
 
-// The conversion kinds and their reference docs come from the manifest.
-const PIPELINE_SCREEN = getScreen(activeManifest, 'pipeline');
-const KINDS = PIPELINE_SCREEN.steps.map((s) => ({ value: s.id as PipelineKind, label: s.label }));
-const DOCS = (PIPELINE_SCREEN.extras?.docs ?? {}) as Record<PipelineKind, string>;
+// The conversions, what each one asks for, and the copy that differs per product.
+const PIPELINE = getScreen(activeManifest, 'pipeline');
+const { docs, links = [], intro, slugField, output, helpDocs = [] } = PIPELINE.extras ?? {};
+// Activating the result belongs to the WordPress screen, which not every product has.
+const CAN_ACTIVATE_THEME = hasStep(activeManifest, 'docker', 'activate-theme');
 
-const FIGMA_URL = /^https?:\/\/(www\.)?figma\.com\//i;
+const openDoc = (relPath: string): void => void bridge().openPath(relPath);
+
+/** Text buttons in a row, separated by dots. */
+function LinkRow({ links }: { links: readonly { label: string; open: () => void }[] }) {
+  return (
+    <>
+      {links.map(({ label, open }, i) => (
+        <Fragment key={label}>
+          {i > 0 && ' · '}
+          <button type="button" className="link-btn" onClick={open}>
+            {label}
+          </button>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 export function PipelinePanel() {
-  const [kind, setKind] = useState<PipelineKind>('figma');
+  const [kind, setKind] = useState(PIPELINE.steps[0].id);
   const [slug, setSlug] = useState('');
-  const [figmaUrl, setFigmaUrl] = useState('');
-  const [canvaExport, setCanvaExport] = useState('');
-  const [indesignFile, setIndesignFile] = useState('');
-
+  // One bag for all the conversions, so switching between them keeps what was typed.
+  const [values, setValues] = useState(() =>
+    initialValues(PIPELINE.steps.flatMap((s) => s.inputs ?? [])),
+  );
   const { result, error, running, lines, run, cancel, reset } = usePipeline();
 
-  const figmaUrlValid = FIGMA_URL.test(figmaUrl.trim());
-  const inputReady =
-    kind === 'figma'
-      ? figmaUrlValid
-      : kind === 'canva'
-        ? canvaExport.trim() !== ''
-        : indesignFile.trim() !== '';
-  const canLaunch = slug.trim() !== '' && inputReady && !running;
-
-  const browseDir = (): void => {
-    void bridge()
-      .selectDirectory()
-      .then((p) => {
-        if (p) setCanvaExport(p);
-      });
-  };
-  const browseFile = (): void => {
-    void bridge()
-      .selectFile(['idml', 'pdf'])
-      .then((p) => {
-        if (p) setIndesignFile(p);
-      });
-  };
-  const openDoc = (): void => {
-    void bridge().openPath(DOCS[kind]);
-  };
+  const step = getStep(PIPELINE, kind);
+  const usesSlug = step.derivedVars?.includes('slug') ?? false;
+  const canLaunch =
+    (!usesSlug || slug.trim() !== '') && firstInputError(step.inputs, values) === null && !running;
 
   const [activateTaskId, setActivateTaskId] = useState<string | null>(null);
   const activate = useTaskStream(activateTaskId);
@@ -56,14 +53,6 @@ export function PipelinePanel() {
       .runDocker('activate-theme', themeSlug)
       .then(({ taskId }) => setActivateTaskId(taskId))
       .catch(() => {});
-  };
-  const openHelp = (relPath: string): void => {
-    void bridge().openPath(relPath);
-  };
-
-  const launch = () => {
-    const input: PipelineInput = { kind, slug: slug.trim(), figmaUrl, canvaExport, indesignFile };
-    run(input);
   };
 
   if (running) {
@@ -76,7 +65,8 @@ export function PipelinePanel() {
           </button>
         </header>
         <p className="panel-intro">
-          Running the {kind} pipeline. {kind === 'figma' && 'This drives a headless Claude Code session.'}
+          Running the {kind} pipeline.{' '}
+          {step.command.exec === 'claude' && 'This drives a headless Claude Code session.'}
         </p>
         <LogStream lines={lines} />
       </section>
@@ -87,7 +77,7 @@ export function PipelinePanel() {
     return (
       <section className="panel">
         <header className="panel-header">
-          <h1>Convert design</h1>
+          <h1>{PIPELINE.title}</h1>
           <button type="button" onClick={reset}>
             New conversion
           </button>
@@ -96,25 +86,29 @@ export function PipelinePanel() {
           <>
             <div className="banner banner-ok">
               <strong>Conversion finished ({result.kind})</strong>
-              <span className="summary">
-                Theme: <code>themes/{result.slug}</code>
-              </span>
-            </div>
-            <div className="form-actions">
-              <button
-                type="button"
-                onClick={() => activateTheme(result.slug)}
-                disabled={activate.state === 'running'}
-              >
-                {activate.state === 'running' ? 'Activating…' : 'Activate theme'}
-              </button>
-              {activate.state === 'succeeded' && (
-                <span className="activate-note"> Activated — open it from the WordPress tab.</span>
-              )}
-              {activate.state === 'failed' && (
-                <span className="field-error"> Activation failed — start WordPress first, then retry.</span>
+              {output && (
+                <span className="summary">
+                  <InlineText text={output.replaceAll('{slug}', () => result.slug)} />
+                </span>
               )}
             </div>
+            {CAN_ACTIVATE_THEME && (
+              <div className="form-actions">
+                <button
+                  type="button"
+                  onClick={() => activateTheme(result.slug)}
+                  disabled={activate.state === 'running'}
+                >
+                  {activate.state === 'running' ? 'Activating…' : 'Activate theme'}
+                </button>
+                {activate.state === 'succeeded' && (
+                  <span className="activate-note"> Activated — open it from the WordPress tab.</span>
+                )}
+                {activate.state === 'failed' && (
+                  <span className="field-error"> Activation failed — start WordPress first, then retry.</span>
+                )}
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -122,24 +116,12 @@ export function PipelinePanel() {
               <strong>Conversion failed</strong>
               <span>{result.error}</span>
             </div>
-            <p className="panel-intro">
-              Troubleshooting:{' '}
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => openHelp('docs/COMMON-FAILURES-FIXES.md')}
-              >
-                Common failures &amp; fixes
-              </button>
-              {' · '}
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => openHelp('docs/TROUBLESHOOTING.md')}
-              >
-                Troubleshooting guide
-              </button>
-            </p>
+            {helpDocs.length > 0 && (
+              <p className="panel-intro">
+                Troubleshooting:{' '}
+                <LinkRow links={helpDocs.map((d) => ({ label: d.label, open: () => openDoc(d.path) }))} />
+              </p>
+            )}
           </>
         )}
         <details className="raw" open={!result.ok}>
@@ -150,15 +132,22 @@ export function PipelinePanel() {
     );
   }
 
+  const doc = docs?.[step.id];
+  const reading = [
+    ...(doc ? [{ label: `Learn more about the ${step.label} pipeline →`, open: () => openDoc(doc) }] : []),
+    ...links.map((l) => ({ label: l.label, open: () => void bridge().openExternal(l.url) })),
+  ];
+
   return (
     <section className="panel">
       <header className="panel-header">
-        <h1>Convert design</h1>
+        <h1>{PIPELINE.title}</h1>
       </header>
-      <p className="panel-intro">
-        Turn a design into a WordPress FSE theme. Figma and Canva need no setup beyond their input;
-        InDesign runs the deterministic <code>flavian pipeline indesign</code> CLI.
-      </p>
+      {intro && (
+        <p className="panel-intro">
+          <InlineText text={intro} />
+        </p>
+      )}
 
       {error && <div className="banner banner-error">Could not start: {error}</div>}
 
@@ -166,91 +155,49 @@ export function PipelinePanel() {
         className="form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (canLaunch) launch();
+          if (canLaunch) run({ kind, slug: slug.trim(), values });
         }}
       >
-        <label className="field">
-          <span>Pipeline</span>
-          <select value={kind} onChange={(e) => setKind(e.target.value as PipelineKind)}>
-            {KINDS.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="field">
-          <span>Theme slug</span>
-          <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="my-theme" spellCheck={false} />
-        </label>
-
-        {kind === 'figma' && (
+        {PIPELINE.steps.length > 1 && (
           <label className="field">
-            <span>Figma file URL (Dev Mode)</span>
-            <input
-              value={figmaUrl}
-              onChange={(e) => setFigmaUrl(e.target.value)}
-              placeholder="https://www.figma.com/design/…"
-              spellCheck={false}
-            />
-            {figmaUrl.trim() !== '' && !figmaUrlValid && (
-              <span className="field-error">Enter a valid figma.com URL.</span>
-            )}
+            <span>Pipeline</span>
+            <select value={kind} onChange={(e) => setKind(e.target.value)}>
+              {PIPELINE.steps.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
           </label>
         )}
 
-        {kind === 'canva' && (
-          <div className="field">
-            <span>Canva export directory</span>
-            <div className="input-row">
-              <input
-                value={canvaExport}
-                onChange={(e) => setCanvaExport(e.target.value)}
-                placeholder="./canva-export"
-                spellCheck={false}
-              />
-              <button type="button" onClick={browseDir}>
-                Browse…
-              </button>
-            </div>
-          </div>
+        {usesSlug && (
+          <label className="field">
+            <span>{slugField?.label}</span>
+            <input
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder={slugField?.placeholder}
+              spellCheck={false}
+            />
+          </label>
         )}
 
-        {kind === 'indesign' && (
-          <div className="field">
-            <span>InDesign file (.idml or .pdf)</span>
-            <div className="input-row">
-              <input
-                value={indesignFile}
-                onChange={(e) => setIndesignFile(e.target.value)}
-                placeholder="./brochure.idml"
-                spellCheck={false}
-              />
-              <button type="button" onClick={browseFile}>
-                Browse…
-              </button>
-            </div>
-          </div>
-        )}
+        <StepInputFields
+          inputs={step.inputs ?? []}
+          values={values}
+          onChange={(name, value) => setValues((prev) => ({ ...prev, [name]: value }))}
+        />
 
-        {kind === 'figma' && (
-          <p className="hint-note">
-            Figma conversion needs <strong>Figma Dev Mode</strong> (a Figma Professional plan or
-            higher) and opens a headless Claude Code session — Claude Code with Figma access must be
-            configured.
+        {reading.length > 0 && (
+          <p className="panel-intro">
+            <LinkRow links={reading} />
           </p>
         )}
 
-        <p className="panel-intro">
-          <button type="button" className="link-btn" onClick={openDoc}>
-            Learn more about the {KINDS.find((k) => k.value === kind)?.label} pipeline →
-          </button>
-        </p>
-
         <div className="form-actions">
           <button type="submit" disabled={!canLaunch}>
-            Launch conversion
+            {step.cta ?? 'Run'}
           </button>
         </div>
       </form>

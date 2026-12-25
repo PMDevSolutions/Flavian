@@ -12,7 +12,7 @@
  *   3. flip ACTIVE_PRODUCT_ID (or, for the unified Trajan app, choose it at runtime, #188).
  * No engine/core/renderer change is required for screens that already have a panel in
  * renderer/screen-panels.tsx. The Aurelius and Vespasian manifests are the forks' catalogs as
- * of 2026-11-08; Vespasian's Wix-site screen is ported, and Aurelius's Build from Figma follows
+ * of 2026-11-08; Vespasian's Wix-site screen and Aurelius's Build from Figma render here
  * (docs/plans/2026-11-08-trajan-engine-reconciliation-plan.md, #187).
  * ────────────────────────────────────────────────────────────────────────────────
  */
@@ -48,6 +48,11 @@ export function getStep(screen: ProductScreen, id: string): ProductStep {
   const step = screen.steps.find((s) => s.id === id);
   if (!step) throw new Error(`Screen "${screen.id}" has no "${id}" step.`);
   return step;
+}
+
+/** Whether a product has this step: for a panel that offers an action of another screen. */
+export function hasStep(manifest: ProductManifest, screenId: ScreenId, stepId: string): boolean {
+  return manifest.screens.some((s) => s.id === screenId && s.steps.some((step) => step.id === stepId));
 }
 
 /** The sole step of a single-operation screen (prereq, wizard). */

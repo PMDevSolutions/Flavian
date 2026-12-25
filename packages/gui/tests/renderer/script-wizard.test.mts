@@ -4,6 +4,7 @@ import { isValidProjectName, scriptWizardVars } from '../../src/renderer/compone
 import { fillTemplate } from '../../src/core/product/command-spec';
 import { resolveRunnableStep } from '../../src/main/ipc/runnable-step';
 import { PRODUCTS, soleStep } from '../../src/shared/product';
+import { stepVars } from '../../src/shared/product/step-inputs';
 
 // The script-backed setup wizard (Aurelius) turns its form into arguments for a shell script.
 // The name is the script's first argument, so a bad one is refused before anything runs.
@@ -50,10 +51,15 @@ test('the vars are exactly name, renderer and dryRun', () => {
 
 test("the vars fill Aurelius's setup script arguments, with --dry-run only when it is asked for", () => {
   const { id } = soleStep(PRODUCTS.aurelius, 'wizard');
-  const { command } = resolveRunnableStep(PRODUCTS.aurelius, 'wizard', id);
+  const step = resolveRunnableStep(PRODUCTS.aurelius, 'wizard', id);
+  const { command } = step;
   assert.ok(command.exec === 'bashScript');
+  // stepVars is what the main process passes on: only what the step declares.
   const argv = (dryRun: boolean) =>
-    fillTemplate(command.argsTemplate, scriptWizardVars({ name: 'my-app', renderer: 'nextjs', dryRun }));
+    fillTemplate(
+      command.argsTemplate,
+      stepVars(step, scriptWizardVars({ name: 'my-app', renderer: 'nextjs', dryRun })),
+    );
   assert.deepEqual(argv(false), ['my-app', '--renderer', 'nextjs']);
   assert.deepEqual(argv(true), ['my-app', '--renderer', 'nextjs', '--dry-run']);
 });

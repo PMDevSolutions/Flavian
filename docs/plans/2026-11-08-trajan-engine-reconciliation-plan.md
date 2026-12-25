@@ -134,10 +134,10 @@
 **Interfaces:**
 - Produces: `StepInput = { readonly name: string; readonly label: string; readonly kind: 'text' | 'url' | 'file' | 'directory'; readonly required?: boolean }`; `ProductStep.inputs?: readonly StepInput[]`. Every `{placeholder}` in a step's `argsTemplate` must be declared in `inputs`, except placeholders the panel fills itself (`slug`), listed in `ProductStep.derivedVars?: readonly string[]`.
 
-- [ ] **Step 1: Add the registry test**: for every step with `argsTemplate`, every `{name}` is in `inputs` or `derivedVars`. Run: FAIL for Flavian's Figma, InDesign and Vespasian's steps.
-- [ ] **Step 2: Declare inputs in the three manifests** (Flavian: `figmaUrl` url, `file` file for InDesign, `slug` derived; Aurelius: `figmaUrl`; Vespasian: `figmaUrl`, `canvaExport` directory, `file`, `slug` derived; the `site` screen's `siteId` and `plan` come from the panel's own pickers and are `derivedVars`). Run: PASS.
-- [ ] **Step 3: Render the pipeline form from `inputs`** (text/url fields, file and directory pickers through the existing dialog bridge methods) and show `step.cta ?? 'Run'` and `extras.links`. Flavian's three forms must look and behave as before.
-- [ ] **Step 4: Gates and commit** `feat(gui): pipeline inputs declared in the manifest (#187)`.
+- [x] **Step 1: Add the registry test**: for every step with `argsTemplate`, every `{name}` is in `inputs` or `derivedVars`. Run: FAIL for Flavian's Figma, InDesign and Vespasian's steps.
+- [x] **Step 2: Declare inputs in the three manifests** (Flavian: `figmaUrl` url, `file` file for InDesign, `slug` derived; Aurelius: `figmaUrl`; Vespasian: `figmaUrl`, `canvaExport` directory, `file`, `slug` derived; the `site` screen's `siteId` and `plan` come from the panel's own pickers and are `derivedVars`). Run: PASS.
+- [x] **Step 3: Render the pipeline form from `inputs`** (text/url fields, file and directory pickers through the existing dialog bridge methods) and show `step.cta ?? 'Run'` and `extras.links`. Flavian's three forms must look and behave as before.
+- [x] **Step 4: Gates and commit** `feat(gui): pipeline inputs declared in the manifest (#187)`.
 
 ### Task 3f: One QA artifact model
 

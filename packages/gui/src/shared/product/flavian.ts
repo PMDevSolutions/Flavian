@@ -125,6 +125,7 @@ export const flavianManifest: ProductManifest = {
         docker('list-themes', 'List themes', 'themes', ['list-themes']),
         {
           ...docker('activate-theme', 'Activate', 'themes', ['activate-theme', '{theme}']),
+          derivedVars: ['theme'],
           prerequisites: [
             { kind: 'project' },
             { kind: 'service', service: 'wordpress', hint: 'Start WordPress first, then activate a theme.' },
@@ -144,13 +145,40 @@ export const flavianManifest: ProductManifest = {
           canva: 'docs/canva-to-wordpress/README.md',
           indesign: 'docs/pipelines/indesign.md',
         },
+        intro:
+          'Turn a design into a WordPress FSE theme. Figma and Canva need no setup beyond their input; ' +
+          'InDesign runs the deterministic `flavian pipeline indesign` CLI.',
+        slugField: { label: 'Theme slug', placeholder: 'my-theme' },
+        output: 'Theme: `themes/{slug}`',
+        helpDocs: [
+          { label: 'Common failures & fixes', path: 'docs/COMMON-FAILURES-FIXES.md' },
+          { label: 'Troubleshooting guide', path: 'docs/TROUBLESHOOTING.md' },
+        ],
       },
       steps: [
         {
           id: 'figma' satisfies PipelineKind,
           label: 'Figma',
+          cta: 'Launch conversion',
           taskKind: 'pipeline:figma',
           command: { exec: 'claude', argsTemplate: ['-p', FIGMA_PROMPT] },
+          inputs: [
+            {
+              name: 'figmaUrl',
+              label: 'Figma file URL (Dev Mode)',
+              kind: 'url',
+              required: true,
+              placeholder: 'https://www.figma.com/design/…',
+              pattern: {
+                source: '^https?://(www\\.)?figma\\.com/',
+                message: 'Enter a valid figma.com URL.',
+              },
+              hint:
+                'Figma conversion needs **Figma Dev Mode** (a Figma Professional plan or higher) and ' +
+                'opens a headless Claude Code session — Claude Code with Figma access must be configured.',
+            },
+          ],
+          derivedVars: ['slug'],
           prerequisites: [
             { kind: 'project' },
             {
@@ -163,21 +191,45 @@ export const flavianManifest: ProductManifest = {
         {
           id: 'canva' satisfies PipelineKind,
           label: 'Canva',
+          cta: 'Launch conversion',
           taskKind: 'pipeline:canva',
           // Canva reuses the wizard's Canva theme generator so there is one Canva code
           // path. It builds the theme only: .env, WooCommerce and git stay the wizard's.
           command: { exec: 'delegate', toScreen: 'wizard' },
+          // No template to fill: the delegate flow reads `canvaExport` and `slug` by name.
+          inputs: [
+            {
+              name: 'canvaExport',
+              label: 'Canva export directory',
+              kind: 'directory',
+              required: true,
+              placeholder: './canva-export',
+            },
+          ],
+          derivedVars: ['slug'],
           prerequisites: [{ kind: 'project' }],
         },
         {
           id: 'indesign' satisfies PipelineKind,
           label: 'InDesign',
+          cta: 'Launch conversion',
           taskKind: 'pipeline:indesign',
           command: {
             exec: 'nodeBin',
             script: 'bin/flavian.mjs',
             argsTemplate: ['pipeline', 'indesign', '{file}', '--slug', '{slug}'],
           },
+          inputs: [
+            {
+              name: 'file',
+              label: 'InDesign file (.idml or .pdf)',
+              kind: 'file',
+              required: true,
+              placeholder: './brochure.idml',
+              extensions: ['idml', 'pdf'],
+            },
+          ],
+          derivedVars: ['slug'],
           prerequisites: [{ kind: 'project' }],
         },
       ],

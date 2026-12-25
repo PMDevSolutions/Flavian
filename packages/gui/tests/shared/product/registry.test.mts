@@ -4,6 +4,8 @@ import {
   ACTIVE_PRODUCT_ID,
   PRODUCTS,
   getScreen,
+  getStep,
+  hasStep,
   initModuleDir,
   soleStep,
   supportsInitForm,
@@ -11,6 +13,7 @@ import {
 import { aureliusManifest } from '../../../src/shared/product/aurelius';
 import { flavianManifest } from '../../../src/shared/product/flavian';
 import { vespasianManifest } from '../../../src/shared/product/vespasian';
+import { inputError, templatePlaceholders } from '../../../src/shared/product/step-inputs';
 import { streamResultParser } from '../../../src/core/product/parsers';
 
 // Stage 4 of docs/GUI-PLATFORM.md (issue #187): the Flavian, Aurelius and Vespasian manifests
@@ -76,6 +79,32 @@ test('only Flavian is set up through the in-app init form', () => {
   assert.equal(supportsInitForm(aureliusManifest), false);
 });
 
+test('only Flavian can activate a theme after a conversion', () => {
+  assert.equal(hasStep(flavianManifest, 'docker', 'activate-theme'), true);
+  assert.equal(hasStep(flavianManifest, 'docker', 'nope'), false);
+  assert.equal(hasStep(aureliusManifest, 'docker', 'activate-theme'), false);
+  assert.equal(hasStep(vespasianManifest, 'docker', 'activate-theme'), false);
+});
+
+test("Flavian's Canva conversion asks for its export folder though it has no template", () => {
+  const canva = getStep(getScreen(flavianManifest, 'pipeline'), 'canva');
+  assert.equal(canva.command.exec, 'delegate');
+  assert.deepEqual(canva.derivedVars, ['slug']);
+  assert.deepEqual(
+    canva.inputs?.map(({ name, kind, required }) => ({ name, kind, required })),
+    [{ name: 'canvaExport', kind: 'directory', required: true }],
+  );
+});
+
+test('every Aurelius QA script asks for the same app URL, with a default', () => {
+  const [first, ...rest] = getScreen(aureliusManifest, 'qa').steps.map((s) => s.inputs);
+  assert.deepEqual(
+    first?.map(({ name, label, kind, required, defaultValue }) => ({ name, label, kind, required, defaultValue })),
+    [{ name: 'url', label: 'App URL', kind: 'url', required: true, defaultValue: 'http://localhost:3000' }],
+  );
+  for (const inputs of rest) assert.deepEqual(inputs, first);
+});
+
 for (const manifest of Object.values(PRODUCTS)) {
   const name = manifest.displayName;
 
@@ -135,6 +164,50 @@ for (const manifest of Object.values(PRODUCTS)) {
         if (step.command.exec === 'delegate') {
           assert.ok(screenIds.has(step.command.toScreen), `${screen.id}/${step.id} delegates to a missing screen`);
         }
+      }
+    }
+  });
+
+  test(`${name}: every placeholder a step uses is an input or a derived variable`, () => {
+    const undeclared: string[] = [];
+    for (const screen of manifest.screens) {
+      for (const step of screen.steps) {
+        const declared = [...(step.inputs ?? []).map((i) => i.name), ...(step.derivedVars ?? [])];
+        for (const placeholder of templatePlaceholders(step.command)) {
+          if (!declared.includes(placeholder)) undeclared.push(`${screen.id}/${step.id} {${placeholder}}`);
+        }
+      }
+    }
+    assert.deepEqual(undeclared, []);
+  });
+
+  test(`${name}: every declared input and derived variable is unique and used`, () => {
+    for (const screen of manifest.screens) {
+      for (const step of screen.steps) {
+        const declared = [...(step.inputs ?? []).map((i) => i.name), ...(step.derivedVars ?? [])];
+        assert.equal(new Set(declared).size, declared.length, `${screen.id}/${step.id}: ${declared}`);
+        // A delegate step has no template; its engine flow reads the values by name.
+        if (step.command.exec === 'delegate') continue;
+        const used = templatePlaceholders(step.command);
+        for (const key of declared) {
+          assert.ok(used.includes(key), `${screen.id}/${step.id} declares {${key}} but never uses it`);
+        }
+      }
+    }
+  });
+
+  test(`${name}: the pipeline screen names its slug field when a step uses the slug`, () => {
+    const { steps, extras } = getScreen(manifest, 'pipeline');
+    const usesSlug = steps.some((s) => s.derivedVars?.includes('slug'));
+    assert.equal(extras?.slugField !== undefined, usesSlug);
+  });
+
+  test(`${name}: every input's pattern compiles and accepts the input's own default`, () => {
+    for (const screen of manifest.screens) {
+      for (const input of screen.steps.flatMap((s) => s.inputs ?? [])) {
+        const { pattern, defaultValue } = input;
+        if (pattern) assert.doesNotThrow(() => new RegExp(pattern.source), `${screen.id} {${input.name}}`);
+        if (defaultValue) assert.equal(inputError(input, defaultValue), null, `${screen.id} {${input.name}}`);
       }
     }
   });

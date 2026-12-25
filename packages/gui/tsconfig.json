@@ -1,5 +1,5 @@
 {
-  "comment": "Base compiler options shared by tsconfig.node.json (core/main/preload/shared/tests) and tsconfig.web.json (renderer/shared). Neither emits — electron-vite bundles, tsx loads tests. typecheck runs the two project configs directly.",
+  "comment": "Base compiler options shared by tsconfig.node.json (core/main/preload/shared/tests), tsconfig.web.json (renderer/shared) and tsconfig.renderer-tests.json (tests/renderer). None emits — electron-vite bundles, tsx loads tests. typecheck runs the three project configs directly.",
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",

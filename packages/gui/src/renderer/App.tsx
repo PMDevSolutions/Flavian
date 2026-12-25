@@ -2,16 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { activeManifest, type ScreenId } from '../shared/product';
 import type { ProjectRef } from '../shared/types/project';
 import { bridge } from './api/bridge';
-import { DockerPanel } from './components/DockerPanel';
-import { PipelinePanel } from './components/PipelinePanel';
-import { PrereqPanel } from './components/PrereqPanel';
 import { ProjectGate } from './components/ProjectGate';
-import { QaPanel } from './components/QaPanel';
-import { WizardPanel } from './components/WizardPanel';
+import { SCREEN_PANELS } from './screen-panels';
 
 // The shell is generic: the brand and the nav come from the active manifest, not
-// from hard-coded Flavian specifics. The screenId → panel map below is the only
-// per-product-specifics binding the shell keeps (each panel is its own bespoke UI).
+// from hard-coded Flavian specifics, and SCREEN_PANELS maps each screen id to its panel.
 type View = ScreenId;
 
 const VIEWS: { id: View; label: string }[] = activeManifest.screens.map((s) => ({
@@ -46,6 +41,8 @@ export function App() {
   const valid = project?.valid ?? false;
   const projectName =
     valid && project ? (project.root.split(/[\\/]/).pop() ?? project.root) : null;
+
+  const Panel = SCREEN_PANELS[view];
 
   return (
     <div className="app">
@@ -85,13 +82,7 @@ export function App() {
             onChoose={chooseProject}
           />
         ) : (
-          <>
-            {view === 'prereq' && <PrereqPanel />}
-            {view === 'wizard' && <WizardPanel />}
-            {view === 'docker' && <DockerPanel />}
-            {view === 'pipeline' && <PipelinePanel />}
-            {view === 'qa' && <QaPanel />}
-          </>
+          <Panel />
         )}
       </main>
     </div>

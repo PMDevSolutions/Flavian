@@ -48,8 +48,11 @@ A second product is *only another manifest* — no engine/core/renderer change:
 The Aurelius and Vespasian manifests (`src/shared/product/aurelius.ts`, `vespasian.ts`) are
 registered this way: they are the forks' catalogs as of 2026-11-08 and type-check against the
 same contract (`tests/shared/product/registry.test.mts` pins the invariants every registered
-manifest keeps). Their fork-only screens (Wix site, Build from Figma) render here once the
-reconciliation plan ports the panels; until then this build keeps `ACTIVE_PRODUCT_ID = 'flavian'`.
+manifest keeps). Vespasian's Wix-site screen renders here (`SitePanel.tsx`); Aurelius's Build
+from Figma screen and script-backed wizard follow in the reconciliation plan's next tasks. This
+build keeps `ACTIVE_PRODUCT_ID = 'flavian'`. Each screen id maps to its panel in
+`src/renderer/screen-panels.tsx`, and `tests/renderer/screen-panels.test.mts` fails when a
+registered manifest declares a screen without one.
 Design and plan: `docs/plans/2026-11-08-trajan-engine-reconciliation-design.md` and
 `…-plan.md` (#187).
 
@@ -102,3 +105,4 @@ of scope for the zero-behaviour-change manifest seam:
 | Output-parser registry | `src/core/product/parsers.ts` |
 | Manifest injection point | `src/main/index.ts`, `src/main/ipc/register-handlers.ts` |
 | Shell reads brand + nav | `src/renderer/App.tsx` |
+| Screen id → panel map | `src/renderer/screen-panels.tsx` |

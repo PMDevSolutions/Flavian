@@ -5,15 +5,6 @@ import { bridge } from '../api/bridge';
 import { useTaskStream } from '../hooks/useTaskStream';
 import { LogStream } from './LogStream';
 
-// Catalog from the manifest: the lifecycle button row, the log streamer, and the
-// external links surfaced when a container is up.
-const DOCKER_SCREEN = getScreen(activeManifest, 'docker');
-const LIFECYCLE = DOCKER_SCREEN.steps
-  .filter((s) => s.group === 'lifecycle')
-  .map((s) => ({ command: s.id as DockerCommand, label: s.label }));
-const LOGS_STEP = getStep(DOCKER_SCREEN, 'logs');
-const LINKS = DOCKER_SCREEN.extras?.links ?? [];
-
 /** Turn a failed docker run's log into an actionable message (cf. docs/docker-troubleshooting.md). */
 function dockerErrorHint(lines: string[]): string {
   const text = lines.join('\n').toLowerCase();
@@ -27,6 +18,16 @@ function dockerErrorHint(lines: string[]): string {
 }
 
 export function DockerPanel() {
+  // Catalog from the manifest: the lifecycle button row, the log streamer, and the
+  // external links surfaced when a container is up. Looked up here, not at module load:
+  // the shell imports every panel, and only some products have a `docker` screen.
+  const screen = getScreen(activeManifest, 'docker');
+  const lifecycle = screen.steps
+    .filter((s) => s.group === 'lifecycle')
+    .map((s) => ({ command: s.id as DockerCommand, label: s.label }));
+  const logsStep = getStep(screen, 'logs');
+  const links = screen.extras?.links ?? [];
+
   const [status, setStatus] = useState<DockerService[] | null>(null);
   const [themes, setThemes] = useState<string[]>([]);
   const [selectedTheme, setSelectedTheme] = useState('');
@@ -129,7 +130,7 @@ export function DockerPanel() {
         <div className="group">
           <h2>Open</h2>
           <div className="button-row">
-            {LINKS.map((l) => (
+            {links.map((l) => (
               <button key={l.url} type="button" onClick={() => openExternal(l.url)}>
                 {l.label}
               </button>
@@ -145,13 +146,13 @@ export function DockerPanel() {
           <strong>Activate theme</strong>. After that, just Start / Stop.
         </p>
         <div className="button-row">
-          {LIFECYCLE.map((l) => (
+          {lifecycle.map((l) => (
             <button key={l.command} type="button" disabled={busy} onClick={() => run(l.command, l.label)}>
               {l.label}
             </button>
           ))}
-          <button type="button" disabled={busy} onClick={() => run('logs', LOGS_STEP.label)}>
-            {LOGS_STEP.cta}
+          <button type="button" disabled={busy} onClick={() => run('logs', logsStep.label)}>
+            {logsStep.cta}
           </button>
         </div>
       </div>

@@ -10,9 +10,9 @@
  *   1. author packages/gui/src/shared/product/<product>.ts (another ProductManifest);
  *   2. register it in PRODUCTS below;
  *   3. flip ACTIVE_PRODUCT_ID (or, for the unified Trajan app, choose it at runtime, #188).
- * No engine/core/renderer change is required for the shared screens. The Aurelius and
- * Vespasian manifests are the forks' catalogs as of 2026-11-08; their fork-only screens
- * (Build from Figma, Wix site) render here once the reconciliation plan ports them
+ * No engine/core/renderer change is required for screens that already have a panel in
+ * renderer/screen-panels.tsx. The Aurelius and Vespasian manifests are the forks' catalogs as
+ * of 2026-11-08; Vespasian's Wix-site screen is ported, and Aurelius's Build from Figma follows
  * (docs/plans/2026-11-08-trajan-engine-reconciliation-plan.md, #187).
  * ────────────────────────────────────────────────────────────────────────────────
  */

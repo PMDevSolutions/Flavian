@@ -4,6 +4,7 @@ import type { PipelineInput, PipelineResult } from './pipeline';
 import type { PrereqReport } from './prerequisites';
 import type { QaArtifacts, QaScript } from './qa';
 import type { ProjectRef } from './project';
+import type { SiteCommand, WixSiteStatus } from './site';
 import type { TaskEvent, TaskSnapshot } from './task';
 
 /** Payload carried on the main → renderer push channel for task output. */
@@ -54,6 +55,16 @@ export interface FlavianBridge {
 
   /** Theme slugs available in themes/ (for the activate-theme picker). */
   listThemes(): Promise<string[]>;
+
+  /** Run a Wix site lifecycle command (the manifest's `site` screen); returns a task id.
+   *  `arg` carries the site id for 'use' and the plan path for 'apply'. */
+  runSite(command: SiteCommand, arg?: string): Promise<{ taskId: string }>;
+
+  /** Local connection state (from .env + .vespasian/) for the current project. */
+  getSiteStatus(): Promise<WixSiteStatus>;
+
+  /** Compiled plan slugs available under .vespasian/plans/ (for the apply picker). */
+  listPlans(): Promise<string[]>;
 
   /** Launch a design-to-WordPress conversion (Figma/Canva/InDesign); returns a task id. */
   runPipeline(input: PipelineInput): Promise<{ taskId: string }>;

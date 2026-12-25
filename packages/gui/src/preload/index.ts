@@ -7,6 +7,7 @@ import type { QaArtifacts } from '../shared/types/qa';
 import type { FlavianBridge, TaskEventEnvelope } from '../shared/types/ipc';
 import type { PrereqReport } from '../shared/types/prerequisites';
 import type { ProjectRef } from '../shared/types/project';
+import type { SiteCommand, WixSiteStatus } from '../shared/types/site';
 import type { TaskEvent, TaskSnapshot } from '../shared/types/task';
 
 const bridge: FlavianBridge = {
@@ -23,6 +24,10 @@ const bridge: FlavianBridge = {
     ipcRenderer.invoke(IPC.dockerRun, command, arg) as Promise<{ taskId: string }>,
   getDockerStatus: () => ipcRenderer.invoke(IPC.dockerStatus) as Promise<DockerService[]>,
   listThemes: () => ipcRenderer.invoke(IPC.listThemes) as Promise<string[]>,
+  runSite: (command: SiteCommand, arg?: string) =>
+    ipcRenderer.invoke(IPC.siteRun, command, arg) as Promise<{ taskId: string }>,
+  getSiteStatus: () => ipcRenderer.invoke(IPC.siteStatus) as Promise<WixSiteStatus>,
+  listPlans: () => ipcRenderer.invoke(IPC.listPlans) as Promise<string[]>,
   runPipeline: (input) => ipcRenderer.invoke(IPC.pipelineRun, input) as Promise<{ taskId: string }>,
   getPipelineResult: (taskId) => ipcRenderer.invoke(IPC.pipelineResult, taskId) as Promise<PipelineResult>,
   runQa: (script) => ipcRenderer.invoke(IPC.qaRun, script) as Promise<{ taskId: string }>,

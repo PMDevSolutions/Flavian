@@ -15,6 +15,7 @@
  *   - wizard imports scripts/init/{default-resolver,apply}.mjs and runs apply() in-process.
  */
 import type { DockerCommand } from '../types/docker';
+import type { ThemeStarter } from '../types/init';
 import type { PipelineKind } from '../types/pipeline';
 import type { QaScript } from '../types/qa';
 import type { ProductManifest } from './manifest';
@@ -86,7 +87,7 @@ export const flavianManifest: ProductManifest = {
           { value: 'canva', label: 'Canva export → FSE theme' },
           { value: 'figma', label: 'Figma import placeholder' },
           { value: 'indesign', label: 'InDesign import placeholder' },
-        ],
+        ] satisfies readonly { value: ThemeStarter; label: string }[],
       },
       steps: [
         {

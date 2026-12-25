@@ -1,12 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { activeManifest, getScreen } from '../../shared/product';
+import { activeManifest, getScreen, soleStep, supportsInitForm } from '../../shared/product';
 import type { InitInput, MultisiteMode, ThemeStarter } from '../../shared/types/init';
 import { bridge } from '../api/bridge';
 import { useInit } from '../hooks/useInit';
 import { LogStream } from './LogStream';
+import { ScriptWizardForm } from './ScriptWizardForm';
+
+const WIZARD = getScreen(activeManifest, 'wizard');
+const COMMAND = soleStep(activeManifest, 'wizard').command;
 
 // The offered theme starters come from the manifest's wizard screen.
-const THEMES = getScreen(activeManifest, 'wizard').extras?.themeStarters ?? [];
+const THEMES = WIZARD.extras?.themeStarters ?? [];
 
 const DEFAULT_INPUT: InitInput = {
   name: '',
@@ -21,7 +25,8 @@ const DEFAULT_INPUT: InitInput = {
   git: true,
 };
 
-export function WizardPanel() {
+/** The setup wizard for products whose wizard step is an init module this form can fill in. */
+function ModuleWizardForm() {
   const [input, setInput] = useState<InitInput>(DEFAULT_INPUT);
   const { result, error, running, lines, run, reset } = useInit();
 
@@ -237,4 +242,27 @@ export function WizardPanel() {
       </form>
     </section>
   );
+}
+
+/** Shown for an init module that needs answers ModuleWizardForm does not collect. */
+function TerminalSetupNotice() {
+  return (
+    <section className="panel">
+      <header className="panel-header">
+        <h1>{WIZARD.title}</h1>
+      </header>
+      <div className="banner banner-warn">
+        <strong>The setup for {activeManifest.displayName} is not available in the app yet</strong>
+        <span className="banner-detail">
+          Run <code>pnpm run init</code> in a terminal, in the project folder.
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/** The setup wizard. The manifest's wizard step decides which form it is. */
+export function WizardPanel() {
+  if (COMMAND.exec === 'bashScript') return <ScriptWizardForm script={COMMAND.script} />;
+  return supportsInitForm(activeManifest) ? <ModuleWizardForm /> : <TerminalSetupNotice />;
 }

@@ -120,9 +120,9 @@
 **Interfaces:**
 - Consumes: `soleStep(activeManifest, 'wizard').command.exec` to pick the path; `runStep` (Task 3b) with vars `{ name, renderer, dryRun }` where `dryRun` is `'--dry-run'` or `''`.
 
-- [ ] **Step 1: Add the registry assertion**: for every manifest, the wizard step is either `module` with `extras.themeStarters` or `bashScript` with `extras.frameworks`. Run: PASS already for all three (this pins the two shapes the panel must handle).
-- [ ] **Step 2: Split `WizardPanel.tsx`** into the existing module form (unchanged behaviour) and a script form ported from Aurelius: project name, a framework select from `extras.frameworks`, a dry-run checkbox, `runStep`. The choice is `command.exec`, read once from the manifest.
-- [ ] **Step 3: Gates (`smoke` must still reach the Flavian wizard) and commit** `feat(gui): script-backed setup wizard driven by the manifest (#187)`.
+- [x] **Step 1: Add the registry assertion**: for every manifest, the wizard step is either `module` with `extras.themeStarters` or `bashScript` with `extras.frameworks`. Run: PASS for all three once the module shape allows an absent `themeStarters` (Vespasian) (this pins the two shapes the panel must handle).
+- [x] **Step 2: Split `WizardPanel.tsx`** into the existing module form (unchanged behaviour) and a script form ported from Aurelius: project name, a framework select from `extras.frameworks`, a dry-run checkbox, `runStep`. The choice is `command.exec`, read once from the manifest.
+- [x] **Step 3: Gates (`smoke` must still reach the Flavian wizard) and commit** `feat(gui): script-backed setup wizard driven by the manifest (#187)`.
 
 ### Task 3e: Manifest-declared pipeline inputs
 

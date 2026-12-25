@@ -16,7 +16,6 @@
  * from main/preload; behaviour (building a RunSpec, parsing output) is bound in
  * core via the typed keys below.
  */
-import type { ThemeStarter } from '../types/init';
 import type { TaskKind } from '../types/task';
 
 /** Stable identifier for a product the engine can drive. */
@@ -112,8 +111,11 @@ export interface ProductStep {
 export interface ScreenExtras {
   /** Any screen: external links (the WordPress screen shows them once a container is up). */
   readonly links?: readonly { readonly label: string; readonly url: string }[];
-  /** Wizard screen, module-backed products: the theme starters offered. */
-  readonly themeStarters?: readonly { readonly value: ThemeStarter; readonly label: string }[];
+  /**
+   * Wizard screen, module-backed products: the theme starters offered. Absent means the app's
+   * init form does not fit the product's module (see supportsInitForm).
+   */
+  readonly themeStarters?: readonly { readonly value: string; readonly label: string }[];
   /** Wizard screen, script-backed products: the framework choices offered, in display order. */
   readonly frameworks?: readonly { readonly id: string; readonly label: string }[];
   /** Pipeline screen: per-kind reference docs (repo-relative). */

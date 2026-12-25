@@ -69,3 +69,14 @@ export function initModuleDir(manifest: ProductManifest): string {
   }
   return command.module;
 }
+
+/**
+ * Whether the in-app init form (InitInput) fits this product's init module. The form collects
+ * Flavian's answers, and `themeStarters` marks a module that takes them. Another product's
+ * apply() must never run with them: Vespasian's rebuilds `.env` from the answers it is given, so
+ * the project's Wix credentials would be blanked.
+ */
+export function supportsInitForm(manifest: ProductManifest): boolean {
+  const starters = getScreen(manifest, 'wizard').extras?.themeStarters ?? [];
+  return soleStep(manifest, 'wizard').command.exec === 'module' && starters.length > 0;
+}

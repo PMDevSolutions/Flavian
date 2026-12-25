@@ -15,8 +15,8 @@
  * Command notes:
  *   - prereq runs `bash scripts/check-prerequisites.sh`; exit 0 OR 1 is task-success.
  *   - wizard runs `bash scripts/setup-project.sh <name> --renderer <id> [--dry-run]`;
- *     `{dryRun}` is either '--dry-run' or '' (an empty placeholder-only arg is dropped
- *     once the reconciliation plan's Task 3a lands in fillTemplate).
+ *     `{dryRun}` is either '--dry-run' or '' (fillTemplate drops an empty
+ *     placeholder-only arg).
  *   - pipeline: `claude -p "/build-from-figma <url>"` — the same slash command a
  *     terminal user would type; Claude Code runs phases 0–9 autonomously.
  *   - qa steps each take the running app's URL as `{url}` and write their artifacts

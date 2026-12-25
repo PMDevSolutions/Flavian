@@ -6,11 +6,28 @@ import type { CommandBuilder } from '../shell/command-builder';
 /** Variables substituted into a command's `{name}` placeholders at run time. */
 export type CommandVars = Readonly<Record<string, string>>;
 
-/** Fill `{name}` placeholders in a template's parts from `vars` (missing → ''). */
+const SOLE_PLACEHOLDER = /^\{(\w+)\}$/;
+
+/**
+ * Fill `{name}` placeholders in a template's parts from `vars` (missing → '').
+ * A part that is exactly one placeholder whose value is empty is dropped, so an
+ * optional flag (`{dryRun}` → '--dry-run' | '') never produces a stray '' argument.
+ * The rule cannot tell optional from required: an empty required value leaves the
+ * flag before it dangling (`--slug {slug}` → '--slug'), so panels must validate
+ * before running.
+ */
 export function fillTemplate(template: readonly string[] | undefined, vars: CommandVars): string[] {
-  return (template ?? []).map((part) =>
-    part.replace(/\{(\w+)\}/g, (_match, key: string) => vars[key] ?? ''),
-  );
+  const out: string[] = [];
+  for (const part of template ?? []) {
+    const sole = SOLE_PLACEHOLDER.exec(part);
+    if (sole) {
+      const value = vars[sole[1]] ?? '';
+      if (value !== '') out.push(value);
+      continue;
+    }
+    out.push(part.replace(/\{(\w+)\}/g, (_match, key: string) => vars[key] ?? ''));
+  }
+  return out;
 }
 
 /**

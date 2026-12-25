@@ -15,10 +15,36 @@ const fakeShell: ShellResolver = {
 };
 const commands = new CommandBuilder(fakeShell);
 
-test('fillTemplate substitutes {placeholders} and passes through the rest', () => {
+test('fillTemplate substitutes {placeholders} and drops empty placeholder-only parts', () => {
   assert.deepEqual(fillTemplate(['a', '{x}', 'c-{y}'], { x: 'B', y: 'D' }), ['a', 'B', 'c-D']);
   assert.deepEqual(fillTemplate(undefined, {}), []);
-  assert.deepEqual(fillTemplate(['{missing}'], {}), ['']); // unknown placeholder → ''
+  assert.deepEqual(fillTemplate(['{missing}'], {}), []); // placeholder-only + empty → dropped
+  assert.deepEqual(fillTemplate(['pre-{missing}'], {}), ['pre-']); // mixed text is kept
+});
+
+test('an optional flag filled with an empty string leaves no argv entry', () => {
+  assert.deepEqual(
+    fillTemplate(['{name}', '--renderer', '{renderer}', '{dryRun}'], {
+      name: 'app',
+      renderer: 'vite',
+      dryRun: '',
+    }),
+    ['app', '--renderer', 'vite'],
+  );
+});
+
+test('an embedded placeholder with no value is replaced in place', () => {
+  assert.deepEqual(fillTemplate(['themes/{slug}'], {}), ['themes/']);
+});
+
+test('an empty required value leaves its flag dangling; panels must validate before running', () => {
+  assert.deepEqual(
+    fillTemplate(['pipeline', 'indesign', '{file}', '--slug', '{slug}'], {
+      file: 'a.idml',
+      slug: '',
+    }),
+    ['pipeline', 'indesign', 'a.idml', '--slug'],
+  );
 });
 
 test('bashScript descriptor → bash <root>/<script> <args>', async () => {

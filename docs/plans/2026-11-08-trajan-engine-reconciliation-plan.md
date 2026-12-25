@@ -80,9 +80,9 @@
 **Interfaces:**
 - Produces: `fillTemplate(template: readonly string[] | undefined, vars: CommandVars): string[]` (same signature, new rule).
 
-- [ ] **Step 1: Add the failing tests**: `fillTemplate(['{name}', '--renderer', '{renderer}', '{dryRun}'], { name: 'app', renderer: 'vite', dryRun: '' })` deep-equals `['app', '--renderer', 'vite']`; `fillTemplate(['themes/{slug}'], {})` deep-equals `['themes/']`; `fillTemplate(['pipeline', 'indesign', '{file}', '--slug', '{slug}'], { file: 'a.idml', slug: '' })` deep-equals `['pipeline', 'indesign', 'a.idml', '--slug']` (named "an empty required value leaves its flag dangling; panels must validate before running"). Run: the first FAILS with `['app', '--renderer', 'vite', '']`.
-- [ ] **Step 2: Implement Aurelius's rule**: a part that is exactly one placeholder with an empty value is dropped; embedded placeholders are still replaced with `''`. Run: PASS.
-- [ ] **Step 3: Commit** `fix(gui): drop empty sole placeholders from command templates (#187)`.
+- [x] **Step 1: Add the failing tests**: `fillTemplate(['{name}', '--renderer', '{renderer}', '{dryRun}'], { name: 'app', renderer: 'vite', dryRun: '' })` deep-equals `['app', '--renderer', 'vite']`; `fillTemplate(['themes/{slug}'], {})` deep-equals `['themes/']`; `fillTemplate(['pipeline', 'indesign', '{file}', '--slug', '{slug}'], { file: 'a.idml', slug: '' })` deep-equals `['pipeline', 'indesign', 'a.idml', '--slug']` (named "an empty required value leaves its flag dangling; panels must validate before running"). Run: the first FAILS with `['app', '--renderer', 'vite', '']`.
+- [x] **Step 2: Implement Aurelius's rule**: a part that is exactly one placeholder with an empty value is dropped; embedded placeholders are still replaced with `''`. Run: PASS.
+- [x] **Step 3: Commit** `fix(gui): drop empty sole placeholders from command templates (#187)`.
 
 ### Task 3b: Generic step runner
 

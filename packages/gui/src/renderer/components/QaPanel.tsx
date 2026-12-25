@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { activeManifest, getScreen } from '../../shared/product';
-import type { QaArtifacts, QaScript, VisualResult } from '../../shared/types/qa';
+import type { QaArtifacts, VisualResult } from '../../shared/types/qa';
 import { bridge } from '../api/bridge';
-import { useTaskStream } from '../hooks/useTaskStream';
+import { useStep } from '../hooks/useStep';
 import { ArtifactImage } from './ArtifactImage';
 import { LogStream } from './LogStream';
 
@@ -56,8 +56,7 @@ function QaReport({ path }: { path: string }) {
 
 export function QaPanel() {
   const [artifacts, setArtifacts] = useState<QaArtifacts | null>(null);
-  const [active, setActive] = useState<{ taskId: string; label: string } | null>(null);
-  const stream = useTaskStream(active?.taskId ?? null);
+  const { active, lines, busy, error, run } = useStep();
 
   const refresh = useCallback(() => {
     bridge()
@@ -70,20 +69,10 @@ export function QaPanel() {
     refresh();
   }, [refresh]);
 
-  const terminal =
-    stream.state === 'succeeded' || stream.state === 'failed' || stream.state === 'cancelled';
-  const busy = active !== null && !terminal;
-
+  // Re-read the artifacts whenever a script finishes.
   useEffect(() => {
-    if (active && terminal) refresh();
-  }, [active, terminal, refresh]);
-
-  const runQa = (script: QaScript, label: string) => {
-    bridge()
-      .runQa(script)
-      .then(({ taskId }) => setActive({ taskId, label }))
-      .catch(() => setActive(null));
-  };
+    if (active && !busy) refresh();
+  }, [active, busy, refresh]);
 
   const visual = artifacts?.visual ?? null;
   const lighthouse = artifacts?.lighthouse ?? null;
@@ -108,12 +97,14 @@ export function QaPanel() {
             key={s.id}
             type="button"
             disabled={busy}
-            onClick={() => runQa(s.id as QaScript, s.label)}
+            onClick={() => run('qa', s.id, s.label)}
           >
             {s.cta}
           </button>
         ))}
       </div>
+
+      {error && <div className="banner banner-error">Could not start: {error}</div>}
 
       {active && (
         <div className="group">
@@ -121,7 +112,7 @@ export function QaPanel() {
             {active.label}
             {busy ? ' — running…' : ''}
           </h2>
-          <LogStream lines={stream.lines} />
+          <LogStream lines={lines} />
         </div>
       )}
 

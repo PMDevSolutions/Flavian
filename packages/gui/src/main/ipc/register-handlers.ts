@@ -1,13 +1,13 @@
 import { BrowserWindow, dialog, ipcMain, shell, type OpenDialogOptions } from 'electron';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { IPC } from '../../shared/ipc-channels';
-import type { ProductManifest } from '../../shared/product/manifest';
+import type { ProductManifest, ScreenId } from '../../shared/product/manifest';
 import { getScreen, getStep, initModuleDir, soleStep } from '../../shared/product';
 import type { DockerCommand, DockerService } from '../../shared/types/docker';
 import type { InitInput, InitResult } from '../../shared/types/init';
 import type { PipelineInput, PipelineResult } from '../../shared/types/pipeline';
 import type { PrereqReport } from '../../shared/types/prerequisites';
-import type { QaArtifacts, QaScript } from '../../shared/types/qa';
+import type { QaArtifacts } from '../../shared/types/qa';
 import type { ProjectRef } from '../../shared/types/project';
 import type { SiteCommand, WixSiteStatus } from '../../shared/types/site';
 import type { TaskSnapshot } from '../../shared/types/task';
@@ -29,10 +29,11 @@ import { discoverQaArtifacts } from '../../core/qa/discover';
 import { readImageDataUrl, readTextArtifact } from '../../core/fs/read-artifact';
 import { readSiteStatus } from '../../core/wix/site-status';
 import { saveSettings } from '../settings';
+import { resolveRunnableStep } from './runnable-step';
 import { siteVars } from './site-vars';
 import type { TaskBridge } from './task-bridge';
 
-export { siteVars };
+export { resolveRunnableStep, siteVars };
 
 /** Mutable holder so the user can switch the active project at runtime. */
 export interface ProjectContext {
@@ -144,6 +145,27 @@ export function registerHandlers(deps: HandlerDeps): void {
   });
 
   ipcMain.handle(
+    IPC.stepRun,
+    async (
+      _event,
+      screenId: ScreenId,
+      stepId: string,
+      vars?: Record<string, string>,
+    ): Promise<{ taskId: string }> => {
+      const step = resolveRunnableStep(manifest, screenId, stepId);
+      const spec = await buildCommandSpec(commands, root(), step.command, vars);
+      const task = deps.taskManager.create({
+        kind: step.taskKind,
+        run: (onEvent) => runner.run(spec, onEvent),
+        isSuccess: (result) => (step.successExitCodes ?? [0]).includes(result.code ?? -1),
+      });
+      deps.bridge.attach(task);
+      task.start();
+      return { taskId: task.id };
+    },
+  );
+
+  ipcMain.handle(
     IPC.dockerRun,
     async (_event, command: DockerCommand, arg?: string): Promise<{ taskId: string }> => {
       const step = getStep(getScreen(manifest, 'docker'), command);
@@ -206,18 +228,6 @@ export function registerHandlers(deps: HandlerDeps): void {
     const result = pipelineResults.get(taskId);
     if (!result) throw new Error(`Unknown pipeline task: ${taskId}`);
     return result;
-  });
-
-  ipcMain.handle(IPC.qaRun, async (_event, script: QaScript): Promise<{ taskId: string }> => {
-    const step = getStep(getScreen(manifest, 'qa'), script);
-    const spec = await buildCommandSpec(commands, root(), step.command);
-    const task = deps.taskManager.create({
-      kind: step.taskKind,
-      run: (onEvent) => runner.run(spec, onEvent),
-    });
-    deps.bridge.attach(task);
-    task.start();
-    return { taskId: task.id };
   });
 
   ipcMain.handle(IPC.qaArtifacts, (): Promise<QaArtifacts> => discoverQaArtifacts(root()));

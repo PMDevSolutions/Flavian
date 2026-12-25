@@ -94,10 +94,10 @@
 **Interfaces:**
 - Produces: IPC `stepRun: 'flavian:step:run'`; bridge `runStep(screenId: ScreenId, stepId: string, vars?: Record<string, string>): Promise<{ taskId: string }>`; `resolveRunnableStep(manifest: ProductManifest, screenId: ScreenId, stepId: string): ProductStep` exported from `register-handlers.ts`, throwing `Error("Step \"<screen>/<step>\" is a '<exec>' command and runs through its own flow, not runStep.")` for `module` and `delegate`; `useStep(): StepController` with `{ active, lines, state, busy, error, run(screenId, stepId, label, vars?) }`.
 
-- [ ] **Step 1: Write `step-run.test.mts`**: `resolveRunnableStep(flavianManifest, 'qa', 'visual:diff')` returns the step; `resolveRunnableStep(flavianManifest, 'wizard', 'apply')` throws `/runs through its own flow/`; `resolveRunnableStep(flavianManifest, 'pipeline', 'canva')` throws the same. Run: FAIL, no export.
-- [ ] **Step 2: Implement `resolveRunnableStep`** and the `stepRun` handler (resolve, `buildCommandSpec(commands, root(), step.command, vars)`, start the task the way the `qaRun` handler does, honouring `step.successExitCodes`). Add the bridge method end to end and port `useStep.ts`. Run: PASS; `typecheck` green.
-- [ ] **Step 3: Switch `QaPanel.tsx` to `runStep`** for its two buttons and delete `qaRun` (channel, bridge method, handler). `smoke` and `build` green.
-- [ ] **Step 4: Commit** `feat(gui): run any manifest step through one IPC (#187)`.
+- [x] **Step 1: Write `step-run.test.mts`**: `resolveRunnableStep(flavianManifest, 'qa', 'visual:diff')` returns the step; `resolveRunnableStep(flavianManifest, 'wizard', 'apply')` throws `/runs through its own flow/`; `resolveRunnableStep(flavianManifest, 'pipeline', 'canva')` throws the same. Run: FAIL, no export.
+- [x] **Step 2: Implement `resolveRunnableStep`** and the `stepRun` handler (resolve, `buildCommandSpec(commands, root(), step.command, vars)`, start the task the way the `qaRun` handler does, honouring `step.successExitCodes`). Add the bridge method end to end and port `useStep.ts`. Run: PASS; `typecheck` green.
+- [x] **Step 3: Switch `QaPanel.tsx` to `runStep`** for its two buttons and delete `qaRun` (channel, bridge method, handler). `smoke` and `build` green.
+- [x] **Step 4: Commit** `feat(gui): run any manifest step through one IPC (#187)`.
 
 ### Task 3c: Extra prerequisite steps
 

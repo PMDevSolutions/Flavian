@@ -1,8 +1,9 @@
+import type { ScreenId } from '../product/manifest';
 import type { DockerCommand, DockerService } from './docker';
 import type { InitInput, InitResult } from './init';
 import type { PipelineInput, PipelineResult } from './pipeline';
 import type { PrereqReport } from './prerequisites';
-import type { QaArtifacts, QaScript } from './qa';
+import type { QaArtifacts } from './qa';
 import type { ProjectRef } from './project';
 import type { SiteCommand, WixSiteStatus } from './site';
 import type { TaskEvent, TaskSnapshot } from './task';
@@ -47,6 +48,15 @@ export interface FlavianBridge {
   /** Fetch the init outcome once the init task reaches a terminal state. */
   getInitResult(taskId: string): Promise<InitResult>;
 
+  /** Run any script-backed step of the active manifest by screen and step id; returns a task id.
+   *  `vars` fills the step's `{name}` placeholders. Rejects for a step with its own flow
+   *  (the wizard's setup, a Canva conversion). */
+  runStep(
+    screenId: ScreenId,
+    stepId: string,
+    vars?: Record<string, string>,
+  ): Promise<{ taskId: string }>;
+
   /** Run a Docker WordPress lifecycle command (wordpress-local.sh); returns a task id. */
   runDocker(command: DockerCommand, arg?: string): Promise<{ taskId: string }>;
 
@@ -71,9 +81,6 @@ export interface FlavianBridge {
 
   /** Fetch the conversion outcome once the pipeline task reaches a terminal state. */
   getPipelineResult(taskId: string): Promise<PipelineResult>;
-
-  /** Run a visual-QA script (visual:diff / lighthouse:run); returns a task id. */
-  runQa(script: QaScript): Promise<{ taskId: string }>;
 
   /** Discover the QA artifacts currently on disk. */
   getQaArtifacts(): Promise<QaArtifacts>;

@@ -20,6 +20,8 @@ const bridge: FlavianBridge = {
   getPrereqResult: (taskId) => ipcRenderer.invoke(IPC.prereqResult, taskId) as Promise<PrereqReport>,
   runInit: (input) => ipcRenderer.invoke(IPC.initRun, input) as Promise<{ taskId: string }>,
   getInitResult: (taskId) => ipcRenderer.invoke(IPC.initResult, taskId) as Promise<InitResult>,
+  runStep: (screenId, stepId, vars) =>
+    ipcRenderer.invoke(IPC.stepRun, screenId, stepId, vars) as Promise<{ taskId: string }>,
   runDocker: (command: DockerCommand, arg?: string) =>
     ipcRenderer.invoke(IPC.dockerRun, command, arg) as Promise<{ taskId: string }>,
   getDockerStatus: () => ipcRenderer.invoke(IPC.dockerStatus) as Promise<DockerService[]>,
@@ -30,7 +32,6 @@ const bridge: FlavianBridge = {
   listPlans: () => ipcRenderer.invoke(IPC.listPlans) as Promise<string[]>,
   runPipeline: (input) => ipcRenderer.invoke(IPC.pipelineRun, input) as Promise<{ taskId: string }>,
   getPipelineResult: (taskId) => ipcRenderer.invoke(IPC.pipelineResult, taskId) as Promise<PipelineResult>,
-  runQa: (script) => ipcRenderer.invoke(IPC.qaRun, script) as Promise<{ taskId: string }>,
   getQaArtifacts: () => ipcRenderer.invoke(IPC.qaArtifacts) as Promise<QaArtifacts>,
   readQaImage: (relPath) => ipcRenderer.invoke(IPC.qaImage, relPath) as Promise<string | null>,
   readQaText: (relPath) => ipcRenderer.invoke(IPC.qaText, relPath) as Promise<string | null>,

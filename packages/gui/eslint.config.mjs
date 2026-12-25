@@ -28,6 +28,12 @@ export default tseslint.config(
     },
   },
   {
+    // CommonJS on purpose: electron-builder loads its config without an ESM or TypeScript loader.
+    files: ['**/*.cjs'],
+    languageOptions: { globals: { module: 'writable', require: 'readonly' } },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     files: ['**/*.{ts,tsx,mts}'],
     rules: {
       // TypeScript already reports undefined identifiers; the core rule double-flags globals.

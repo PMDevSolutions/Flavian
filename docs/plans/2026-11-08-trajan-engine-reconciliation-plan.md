@@ -161,9 +161,9 @@
 **Interfaces:**
 - Produces: channel prefix `gui:` (from `flavian:`); bridge global `window.gui` typed `GuiBridge` (from `window.flavian`, `FlavianBridge`); `GUI_PRODUCT` environment variable read by `electron-builder.yml` (`productName`, `appId`, `linux.executableName`) with Flavian's values as the defaults; the smoke test asserts the brand equals `activeManifest.displayName`.
 
-- [ ] **Step 1: Extend the packaging test**: with `GUI_PRODUCT` unset the config names Flavian; the test documents the three fields that vary.
-- [ ] **Step 2: Rename channels and the bridge** in one commit (`refactor(gui): product-neutral IPC and bridge names (#187)`); `typecheck` catches every caller.
-- [ ] **Step 3: Parameterise build identity** and the smoke brand assertion; `build`, `smoke`, the packaging test and `gui-release.yml`'s artifact names stay green for Flavian.
+- [x] **Step 1: Extend the packaging test**: with `GUI_PRODUCT` unset the config names Flavian; the test documents the three fields that vary.
+- [x] **Step 2: Rename channels and the bridge** in one commit (`refactor(gui): product-neutral IPC and bridge names (#187)`); `typecheck` catches every caller.
+- [x] **Step 3: Parameterise build identity** and the smoke brand assertion; `build`, `smoke`, the packaging test and `gui-release.yml`'s artifact names stay green for Flavian.
 
 ### Task 5: The engine's home and fork adoption (blocked on the owner's decision in the design)
 

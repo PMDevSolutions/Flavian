@@ -33,8 +33,8 @@ A hard layering boundary keeps the orchestration logic testable without launchin
 | Shared | `src/shared/` | Types + IPC channel constants; imported by both sides. |
 | Core | `src/core/` | **Pure Node/TS, no `electron` import.** Process spawning, the shell resolver, the task model, output parsing. 100% unit-tested. |
 | Main | `src/main/` | Electron main; imports core, bridges core events ⇄ IPC, owns the window. |
-| Preload | `src/preload/` | `contextBridge` only — exposes the typed `window.flavian` bridge. |
-| Renderer | `src/renderer/` | React; talks only to `window.flavian`. |
+| Preload | `src/preload/` | `contextBridge` only — exposes the typed `window.gui` bridge. |
+| Renderer | `src/renderer/` | React; talks only to `window.gui`. |
 
 The renderer can only invoke named, typed operations on the bridge — never an arbitrary
 command. Each future feature adds one typed method + an `ipcMain` handler; the generic
@@ -108,7 +108,7 @@ React + React-Hooks rules for the renderer. Type-checking stays in `tsc`.
 pnpm gui:package   # electron-vite build && electron-builder
 ```
 
-Config: `packages/gui/electron-builder.yml` (targets: NSIS on Windows, DMG on macOS,
+Config: `packages/gui/electron-builder.cjs` (targets: NSIS on Windows, DMG on macOS,
 AppImage on Linux; output to `packages/gui/dist/`). Windows produces
 `dist/Flavian Setup <version>.exe` (installer) plus a runnable `dist/win-unpacked/`.
 
@@ -183,7 +183,7 @@ launcher this package owns passes it on Linux (issue #190):
   which forwards the switch to Electron after electron-vite's `--` separator;
 - the smoke test (`tests/smoke/smoke.mjs`) launches with it, so CI under Xvfb and a local Wayland
   session start the app the same way;
-- the packaged AppImage carries it in `appImage.executableArgs` (`electron-builder.yml`), together
+- the packaged AppImage carries it in `appImage.executableArgs` (`electron-builder.cjs`), together
   with the `--no-sandbox` default that setting `executableArgs` would otherwise drop.
 
 - any other launcher (a bare `electron out/main/index.js`, the binary in `dist/linux-unpacked/`, an

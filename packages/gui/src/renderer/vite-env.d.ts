@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
-import type { FlavianBridge } from '../shared/types/ipc';
+import type { GuiBridge } from '../shared/types/ipc';
 
 declare global {
   interface Window {
-    flavian: FlavianBridge;
+    gui: GuiBridge;
   }
 }
 

@@ -443,6 +443,11 @@ button:disabled {
   border-color: var(--accent);
 }
 
+/* A group with no heading of its own (the extra prerequisite steps) still needs the gap. */
+.group > .button-row:first-child {
+  margin-top: 22px;
+}
+
 .button-row select,
 .button-row input {
   background: var(--bg-elev);

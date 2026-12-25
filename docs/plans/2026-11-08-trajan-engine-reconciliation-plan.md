@@ -107,8 +107,8 @@
 **Interfaces:**
 - Consumes: `useStep` (Task 3b); `getScreen(activeManifest, 'prereq').steps.slice(1)`.
 
-- [ ] **Step 1: Render one button per step after the first** under the report, labelled by `step.cta ?? step.label`, running `useStep().run('prereq', step.id, step.label)`, with the shared `LogStream` for its output. Flavian has no such step, so the panel is unchanged for this build; the Aurelius manifest's `playwright` step is the case it serves.
-- [ ] **Step 2: Gates and commit** `feat(gui): render extra prerequisite steps from the manifest (#187)`.
+- [x] **Step 1: Render one button per step after the first** under the report, labelled by `step.cta ?? step.label`, running `useStep().run('prereq', step.id, step.label)`, with the shared `LogStream` for its output. Flavian has no such step, so the panel is unchanged for this build; the Aurelius manifest's `playwright` step is the case it serves.
+- [x] **Step 2: Gates and commit** `feat(gui): render extra prerequisite steps from the manifest (#187)`.
 
 ### Task 3d: Script-backed wizard with framework choices
 

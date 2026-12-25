@@ -2,9 +2,11 @@ import { useEffect } from 'react';
 import { activeManifest } from '../../shared/product';
 import type { PrereqGroup, PrereqReport } from '../../shared/types/prerequisites';
 import { usePrerequisites } from '../hooks/usePrerequisites';
+import { useStep } from '../hooks/useStep';
 import { LogStream } from './LogStream';
 import { PrereqItemRow } from './PrereqItemRow';
 import { readinessSummary } from './prereq-readiness';
+import { extraPrereqSteps } from './prereq-steps';
 
 const GROUP_TITLES: Record<PrereqGroup, string> = {
   'required-software': 'Required software',
@@ -39,10 +41,18 @@ function ReadyBanner({ report }: { report: PrereqReport }) {
 
 export function PrereqPanel() {
   const { report, error, running, lines, run } = usePrerequisites();
+  const extra = useStep();
+  const extraSteps = extraPrereqSteps(activeManifest);
 
   useEffect(() => {
     run();
   }, [run]);
+
+  // Re-check when an extra step finishes, so the report shows what it changed. Keyed on the
+  // task state alone: `busy` still reads false for a moment when a second step starts.
+  useEffect(() => {
+    if (extra.state === 'succeeded' || extra.state === 'failed') run();
+  }, [extra.state, run]);
 
   return (
     <section className="panel">
@@ -79,6 +89,33 @@ export function PrereqPanel() {
             </div>
           );
         })}
+
+      {extraSteps.length > 0 && (report || extra.active) && (
+        <div className="group">
+          <div className="button-row">
+            {extraSteps.map((step) => (
+              <button
+                key={step.id}
+                type="button"
+                disabled={extra.busy || running}
+                onClick={() => extra.run('prereq', step.id, step.label)}
+              >
+                {step.cta ?? step.label}
+              </button>
+            ))}
+          </div>
+          {extra.error && <div className="banner banner-error">Could not start: {extra.error}</div>}
+          {extra.active && (
+            <>
+              <h2>
+                {extra.active.label}
+                {extra.busy ? ' — running…' : ''}
+              </h2>
+              <LogStream lines={extra.lines} />
+            </>
+          )}
+        </div>
+      )}
 
       {report && (
         <details className="raw">

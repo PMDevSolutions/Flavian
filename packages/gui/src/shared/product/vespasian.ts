@@ -22,7 +22,8 @@
  *     InDesign ⇒ the deterministic `node bin/vespasian.mjs pipeline indesign …`,
  *     which compiles a BuildPlan under .vespasian/plans/<slug>/.
  *   - qa runs the pnpm scripts via `bash -c`.
- *   - wizard imports scripts/init/{default-resolver,apply}.mjs and runs apply() in-process.
+ *   - wizard names scripts/init/{default-resolver,apply}.mjs. It has no `themeStarters`, so the
+ *     app shows a notice to run `pnpm run init` instead of a form (see supportsInitForm).
  */
 import type { PipelineKind } from '../types/pipeline';
 import type { QaScript } from '../types/qa';
@@ -104,8 +105,7 @@ export const vespasianManifest: ProductManifest = {
           id: 'apply',
           label: 'Run setup',
           taskKind: 'init',
-          // The engine imports <module>/default-resolver.mjs + <module>/apply.mjs and
-          // runs apply() in-process — the same code path as `pnpm run init`.
+          // The module behind `pnpm run init`. The app does not run it yet (see the note above).
           command: { exec: 'module', module: 'scripts/init' },
           prerequisites: [{ kind: 'project' }],
         },

@@ -6,6 +6,7 @@ import {
   getScreen,
   initModuleDir,
   soleStep,
+  supportsInitForm,
 } from '../../../src/shared/product';
 import { aureliusManifest } from '../../../src/shared/product/aurelius';
 import { flavianManifest } from '../../../src/shared/product/flavian';
@@ -66,8 +67,29 @@ test('the wizard is an in-process module for Flavian and Vespasian and a script 
   assert.throws(() => initModuleDir(aureliusManifest), /not a 'module' command/);
 });
 
+test('only Flavian is set up through the in-app init form', () => {
+  // The form collects Flavian's answers. Vespasian's setup rebuilds .env from the answers it is
+  // given, so running it with Flavian's would blank the project's Wix credentials.
+  assert.equal(supportsInitForm(flavianManifest), true);
+  assert.equal(supportsInitForm(vespasianManifest), false);
+  // Aurelius's wizard is a script, not an init module.
+  assert.equal(supportsInitForm(aureliusManifest), false);
+});
+
 for (const manifest of Object.values(PRODUCTS)) {
   const name = manifest.displayName;
+
+  test(`${name}: the wizard has one of the two shapes the panel renders`, () => {
+    const { command } = soleStep(manifest, 'wizard');
+    const extras = getScreen(manifest, 'wizard').extras;
+    if (command.exec === 'module') {
+      const starters = extras?.themeStarters;
+      assert.ok(starters === undefined || starters.length > 0, 'themeStarters is present but empty');
+    } else {
+      assert.equal(command.exec, 'bashScript');
+      assert.ok((extras?.frameworks ?? []).length > 0, 'a script-backed wizard needs frameworks');
+    }
+  });
 
   test(`${name}: screen ids and step ids are unique and every screen has steps`, () => {
     const screenIds = manifest.screens.map((s) => s.id);

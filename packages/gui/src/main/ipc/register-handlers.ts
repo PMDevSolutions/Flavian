@@ -2,7 +2,7 @@ import { BrowserWindow, dialog, ipcMain, shell, type OpenDialogOptions } from 'e
 import { isAbsolute, relative, resolve } from 'node:path';
 import { IPC } from '../../shared/ipc-channels';
 import type { ProductManifest, ScreenId } from '../../shared/product/manifest';
-import { getScreen, getStep, initModuleDir, soleStep } from '../../shared/product';
+import { getScreen, getStep, initModuleDir, soleStep, supportsInitForm } from '../../shared/product';
 import type { DockerCommand, DockerService } from '../../shared/types/docker';
 import type { InitInput, InitResult } from '../../shared/types/init';
 import type { PipelineInput, PipelineResult } from '../../shared/types/pipeline';
@@ -124,6 +124,9 @@ export function registerHandlers(deps: HandlerDeps): void {
   });
 
   ipcMain.handle(IPC.initRun, async (_event, input: InitInput): Promise<{ taskId: string }> => {
+    if (!supportsInitForm(manifest)) {
+      throw new Error(`The setup for ${manifest.displayName} cannot be run through the init form.`);
+    }
     // createInitRun validates via resolveDefaults and throws on bad input — that
     // rejection surfaces to the renderer before any task is created.
     const init = await createInitRun({

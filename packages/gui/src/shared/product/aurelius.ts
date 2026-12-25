@@ -1,8 +1,7 @@
 /**
  * Ported from PMDevSolutions/Aurelius packages/gui (main 86bcc99, 2026-11-06) for the Trajan
  * reconciliation (#187), quote style aside. Keep it in step with the fork until Aurelius#149
- * retires the fork; its Build-from-Figma flow, second prerequisite step and script-backed
- * wizard render here once the reconciliation plan ports them.
+ * retires the fork; its Build-from-Figma flow renders here once the reconciliation plan ports it.
  *
  * The Aurelius product manifest — the single declarative catalog of everything
  * product-specific the GUI shows and runs. Aurelius turns designs into tested

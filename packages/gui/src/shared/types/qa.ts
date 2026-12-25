@@ -43,6 +43,19 @@ export interface DesignComparison {
   resultRel?: string;
 }
 
+/** A text report a product's QA scripts write (repo-relative path). */
+export interface QaReport {
+  title: string;
+  relPath: string;
+}
+
+/** A directory of PNGs a product's QA scripts write, with the images found in it (repo-relative, sorted). */
+export interface QaGallery {
+  title: string;
+  relDir: string;
+  images: string[];
+}
+
 export interface QaArtifacts {
   /** Parsed tests/visual/report.json (pixel-diff results), or null if absent. */
   visual: VisualReport | null;
@@ -52,4 +65,8 @@ export interface QaArtifacts {
   design: DesignComparison[];
   /** Repo-relative path to .claude/visual-qa/report.md if present. */
   qaReportPath: string | null;
+  /** The manifest's declared reports (qa.extras.qaReports) that exist on disk, in declared order. */
+  reports: QaReport[];
+  /** The manifest's declared galleries (qa.extras.qaGalleries) holding at least one PNG, in declared order. */
+  galleries: QaGallery[];
 }

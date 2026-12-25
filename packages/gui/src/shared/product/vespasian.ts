@@ -283,6 +283,11 @@ export const vespasianManifest: ProductManifest = {
       navLabel: 'Visual QA',
       title: 'Visual QA',
       prerequisites: [{ kind: 'project' }],
+      extras: {
+        intro:
+          'Run visual regression and Lighthouse against the published Wix site, then review the ' +
+          'artifacts. Publish from the **Wix site** tab first.',
+      },
       steps: [
         {
           id: 'visual:diff' satisfies QaScript,

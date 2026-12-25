@@ -1,8 +1,8 @@
 /**
  * Ported from PMDevSolutions/Aurelius packages/gui (main 86bcc99, 2026-11-06) for the Trajan
  * reconciliation (#187), quote style aside. Keep it in step with the fork until Aurelius#149
- * retires the fork. The `inputs` and the pipeline screen's copy come from the fork's
- * PipelinePanel.tsx and QaPanel.tsx.
+ * retires the fork. The `inputs` and the pipeline and QA screens' copy come from the fork's
+ * PipelinePanel.tsx and QaPanel.tsx; the QA reports and galleries from its core/qa/discover.ts.
  *
  * The Aurelius product manifest — the single declarative catalog of everything
  * product-specific the GUI shows and runs. Aurelius turns designs into tested
@@ -190,6 +190,28 @@ export const aureliusManifest: ProductManifest = {
       navLabel: 'Visual QA',
       title: 'Visual QA',
       prerequisites: [project],
+      extras: {
+        intro:
+          'Run the visual-QA scripts against your running app, then review what they wrote under ' +
+          '`.claude/visual-qa/`. Start the dev server first (`pnpm dev`), and capture baselines ' +
+          'before running the regression diff.',
+        // What regression-test.sh and cross-browser-baseline.sh write.
+        qaReports: [
+          { title: 'Regression report', relPath: '.claude/visual-qa/regression-report.md' },
+          { title: 'Cross-browser report', relPath: '.claude/visual-qa/cross-browser-report.md' },
+        ],
+        // The PNG directories the scripts write, in display order.
+        qaGalleries: [
+          { title: 'Regression diffs', relDir: '.claude/visual-qa/diffs/regression' },
+          { title: 'Regression screenshots', relDir: '.claude/visual-qa/screenshots/regression' },
+          { title: 'Responsive screenshots', relDir: '.claude/visual-qa/screenshots/responsive' },
+          { title: 'Dark mode screenshots', relDir: '.claude/visual-qa/screenshots/dark' },
+          { title: 'Dark vs light diffs', relDir: '.claude/visual-qa/diffs/dark-vs-light' },
+          { title: 'Cross-browser diffs', relDir: '.claude/visual-qa/diffs/cross-browser' },
+          { title: 'Cross-browser screenshots', relDir: '.claude/visual-qa/screenshots/cross-browser' },
+          { title: 'Baselines', relDir: '.claude/visual-qa/baselines' },
+        ],
+      },
       steps: [
         qa('baselines', 'Capture baselines', 'Capture baselines', 'scripts/capture-baselines.sh', [
           '{url}',

@@ -148,9 +148,9 @@
 **Interfaces:**
 - Produces: `QaReport = { title: string; relPath: string }`, `QaGallery = { title: string; relDir: string; images: string[] }`; `QaArtifacts` gains `reports: QaReport[]` and `galleries: QaGallery[]` next to the existing `visual`, `lighthouse` and `design` fields; `discoverQaArtifacts(repoRoot: string, extras: ScreenExtras | undefined): Promise<QaArtifacts>`.
 
-- [ ] **Step 1: Add tests**: with Aurelius's eight gallery and two report declarations and a fixture tree holding two PNGs and one report, discovery returns one populated gallery and one report and empty Flavian fields; with no declarations it returns the Flavian fields as today.
-- [ ] **Step 2: Move Aurelius's `QA_REPORTS` and `QA_GALLERIES` into the Aurelius manifest's `qa.extras`**, extend `discover.ts`, render the new sections in `QaPanel.tsx` only when non-empty.
-- [ ] **Step 3: Gates and commit** `feat(gui): QA artifacts declared per product (#187)`.
+- [x] **Step 1: Add tests**: with Aurelius's eight gallery and two report declarations and a fixture tree holding two PNGs and one report, discovery returns one populated gallery and one report and empty Flavian fields; with no declarations it returns the Flavian fields as today.
+- [x] **Step 2: Move Aurelius's `QA_REPORTS` and `QA_GALLERIES` into the Aurelius manifest's `qa.extras`**, extend `discover.ts`, render the new sections in `QaPanel.tsx` only when non-empty.
+- [x] **Step 3: Gates and commit** `feat(gui): QA artifacts declared per product (#187)`.
 
 ### Task 4: Product-neutral transport and build identity
 

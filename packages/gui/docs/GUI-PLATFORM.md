@@ -82,9 +82,6 @@ of scope for the zero-behaviour-change manifest seam:
   `wordpress-local.sh`") still lives in the components. The *operational* catalog
   (scripts, commands, parsers, markers, links, chooser copy) is in the manifest; the
   remaining prose is presentation and will follow.
-- **Bridge / IPC namespace** — the renderer↔main bridge is still `window.flavian` and
-  the IPC channels are still `flavian:*`. That is shared transport vocabulary, not
-  product catalog; Trajan keeps a single bridge, so renaming is deferred.
 - **Build identity** — the package name (`@flavian/gui`), window title, and installer
   name still say "Flavian". These identify *this build*, analogous to
   `ACTIVE_PRODUCT_ID`, and change when Trajan packaging lands.

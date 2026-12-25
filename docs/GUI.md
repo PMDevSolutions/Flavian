@@ -33,8 +33,8 @@ A hard layering boundary keeps the orchestration logic testable without launchin
 | Shared | `src/shared/` | Types + IPC channel constants; imported by both sides. |
 | Core | `src/core/` | **Pure Node/TS, no `electron` import.** Process spawning, the shell resolver, the task model, output parsing. 100% unit-tested. |
 | Main | `src/main/` | Electron main; imports core, bridges core events ⇄ IPC, owns the window. |
-| Preload | `src/preload/` | `contextBridge` only — exposes the typed `window.flavian` bridge. |
-| Renderer | `src/renderer/` | React; talks only to `window.flavian`. |
+| Preload | `src/preload/` | `contextBridge` only — exposes the typed `window.gui` bridge. |
+| Renderer | `src/renderer/` | React; talks only to `window.gui`. |
 
 The renderer can only invoke named, typed operations on the bridge — never an arbitrary
 command. Each future feature adds one typed method + an `ipcMain` handler; the generic

@@ -1,9 +1,9 @@
-import type { FlavianBridge } from '../../shared/types/ipc';
+import type { GuiBridge } from '../../shared/types/ipc';
 
 /** Access the preload-exposed bridge, failing loudly if it's missing. */
-export function bridge(): FlavianBridge {
-  if (!window.flavian) {
-    throw new Error('Flavian bridge unavailable — the preload script did not initialize.');
+export function bridge(): GuiBridge {
+  if (!window.gui) {
+    throw new Error('GUI bridge unavailable: the preload script did not initialize.');
   }
-  return window.flavian;
+  return window.gui;
 }

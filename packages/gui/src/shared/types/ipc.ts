@@ -15,7 +15,7 @@ export interface TaskEventEnvelope {
 }
 
 /**
- * The typed surface exposed to the renderer as `window.flavian` (via contextBridge).
+ * The typed surface exposed to the renderer as `window.gui` (via contextBridge).
  * This is the ONLY way the renderer talks to main — it can invoke these named,
  * typed operations and nothing else (no arbitrary command execution).
  *
@@ -23,7 +23,7 @@ export interface TaskEventEnvelope {
  * ipcMain.handle, and (optionally) a new TaskKind. The generic task methods
  * (onTaskEvent / getTaskSnapshot / cancelTask) already work for any task.
  */
-export interface FlavianBridge {
+export interface GuiBridge {
   /** The current project root + validity. */
   getProject(): Promise<ProjectRef>;
 

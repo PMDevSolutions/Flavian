@@ -4,13 +4,13 @@ import type { DockerCommand, DockerService } from '../shared/types/docker';
 import type { InitResult } from '../shared/types/init';
 import type { PipelineResult } from '../shared/types/pipeline';
 import type { QaArtifacts } from '../shared/types/qa';
-import type { FlavianBridge, TaskEventEnvelope } from '../shared/types/ipc';
+import type { GuiBridge, TaskEventEnvelope } from '../shared/types/ipc';
 import type { PrereqReport } from '../shared/types/prerequisites';
 import type { ProjectRef } from '../shared/types/project';
 import type { SiteCommand, WixSiteStatus } from '../shared/types/site';
 import type { TaskEvent, TaskSnapshot } from '../shared/types/task';
 
-const bridge: FlavianBridge = {
+const bridge: GuiBridge = {
   getProject: () => ipcRenderer.invoke(IPC.projectGet) as Promise<ProjectRef>,
   selectProject: () => ipcRenderer.invoke(IPC.projectSelect) as Promise<ProjectRef>,
   selectDirectory: () => ipcRenderer.invoke(IPC.dialogDirectory) as Promise<string | null>,
@@ -49,4 +49,4 @@ const bridge: FlavianBridge = {
   },
 };
 
-contextBridge.exposeInMainWorld('flavian', bridge);
+contextBridge.exposeInMainWorld('gui', bridge);

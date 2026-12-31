@@ -52,7 +52,7 @@ plugins/<slug>/
 ├── uninstall.php                    # Hard-uninstall cleanup
 ├── composer.json                    # PSR-4 + dev deps
 ├── phpunit.xml.dist                 # PHPUnit config
-├── .phpcs.xml.dist                  # WordPress-Extra ruleset
+├── .phpcs.xml.dist                  # WordPress-Extra + input-sanitizing sniff
 ├── README.md
 ├── src/
 │   ├── Plugin.php                   # Bootstrap singleton (class_exists() guards)

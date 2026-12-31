@@ -18,6 +18,12 @@
     </rule>
     <rule ref="WordPress-Docs"/>
 
+    <!-- WordPress-Extra brings output escaping and nonce checks, but not the
+         sniff for unsanitized request input ($_POST, $_GET and so on). Without
+         this line `$value = $_POST['field'];` passes. Kept honest by
+         scripts/wordpress/check-phpcs-fixtures.sh in Flavian. -->
+    <rule ref="WordPress.Security.ValidatedSanitizedInput"/>
+
     <config name="minimum_supported_wp_version" value="6.5"/>
     <config name="testVersion" value="8.0-"/>
 

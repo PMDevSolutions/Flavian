@@ -57,3 +57,10 @@ jobs:
         # `shell: bash` runs with -eo pipefail, so either the script or cs2pr
         # failing fails the job.
         run: ./scripts/wordpress/check-coding-standards.sh --strict -q --report=checkstyle | cs2pr
+
+      # The step above passes on clean code whether or not a rule is switched
+      # on. This one lints a fixture with raw $_POST input against all three
+      # rulesets (root, starter plugin, plugin template) and fails if any of
+      # them accepts it, or rejects its sanitized twin.
+      - name: Check that every ruleset rejects unsanitized input
+        run: ./scripts/wordpress/check-phpcs-fixtures.sh

@@ -121,10 +121,15 @@ rules, and overrides (e.g. the `Release-As:` footer).
 ### Running PHPCS locally
 
 All first-party PHP under `themes/`, `mu-plugins/`, and non-bundled `plugins/`
-is linted against `WordPress-Extra` + `WordPress-Docs`. The ruleset, scan
+is linted against `WordPress-Extra` + `WordPress-Docs`, plus
+`WordPress.Security.ValidatedSanitizedInput`, the sniff for unsanitized request
+input that `WordPress-Extra` leaves out. The ruleset, scan
 targets, and exclusions live in one place — [`phpcs.xml.dist`](phpcs.xml.dist) —
 and the **same** check runs in CI on every pull request via
 [`.github/workflows/phpcs.yml`](.github/workflows/phpcs.yml).
+`./scripts/wordpress/check-phpcs-fixtures.sh` proves the rule is on: it lints a
+fixture with raw `$_POST` input against the root ruleset, the starter plugin's
+and the plugin template's, and fails if any of them accepts it.
 
 One-time setup (installs PHP_CodeSniffer + the WordPress Coding Standards):
 
@@ -207,7 +212,7 @@ bash scripts/scaffold-plugin.sh my-plugin \
 
 The script generates `plugins/my-plugin/` from `.claude/templates/plugin/`
 with PSR-4 autoloading (`Flavian\Plugins\MyPlugin`), Composer config,
-PHPUnit + Brain Monkey, PHPCS (`WordPress-Extra`), a Settings API page, a
+PHPUnit + Brain Monkey, PHPCS (`WordPress-Extra` plus the input-sanitizing sniff), a Settings API page, a
 CPT + taxonomy pair, and a server-rendered block. Feature flags:
 `--no-cpt`, `--no-taxonomy`, `--no-settings`, `--no-block`, or `--minimal`
 for headers + activation hooks only.
@@ -218,7 +223,7 @@ After scaffolding:
 cd plugins/my-plugin
 composer install
 composer test    # PHPUnit (Brain Monkey — no MySQL needed)
-composer lint    # PHPCS WordPress-Extra
+composer lint    # PHPCS: WordPress-Extra plus the input-sanitizing sniff
 ```
 
 The reference plugin `plugins/flavian-starter/` is the canonical example

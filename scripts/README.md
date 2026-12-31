@@ -31,6 +31,12 @@ These hooks run automatically for any agent working with PHP files:
 - **Purpose**: Enforces WordPress Coding Standards via PHPCS
 - **Setup**: Run `./scripts/wordpress/setup-phpcs.sh` first
 
+### Ruleset Fixture Check (`wordpress/check-phpcs-fixtures.sh`)
+- **Purpose**: Prove that all three PHPCS rulesets (root, starter plugin, plugin template) reject unsanitized request input. Lints `tests/fixtures/phpcs/input-unsanitized.php`, which must fail through `WordPress.Security.ValidatedSanitizedInput`, and `input-sanitized.php`, which must pass
+- **Usage**: `./scripts/wordpress/check-phpcs-fixtures.sh`
+- **Exit codes**: `0` every ruleset behaves, `1` one does not, `2` PHPCS or a file is missing
+- **Runs in**: the PHPCS workflow, after the normal lint
+
 ### Performance Checker (`wordpress/check-performance.sh`)
 - **Type**: Warning (exit 0)
 - **Trigger**: After writing/editing PHP files

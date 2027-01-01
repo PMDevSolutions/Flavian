@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.1](https://github.com/PMDevSolutions/Flavian/compare/v2.3.0...v2.3.1) (2026-12-31)
+
+
+### Fixed
+
+* **deps:** clear the open security alerts in the root lockfile ([7a5b19f](https://github.com/PMDevSolutions/Flavian/commit/7a5b19f2151007ced514fad6e439f3a94e1c94d0))
+* **deps:** clear the open security alerts in the root lockfile ([4109fc2](https://github.com/PMDevSolutions/Flavian/commit/4109fc24373df72c014dedcd8c254fddb690039f)), closes [#247](https://github.com/PMDevSolutions/Flavian/issues/247)
+* **phpcs:** flag unsanitized request input in all three rulesets ([59c7e3a](https://github.com/PMDevSolutions/Flavian/commit/59c7e3a447de7849ac16f58e93e4c758be96a3cb))
+* **phpcs:** flag unsanitized request input in all three rulesets ([ee4771d](https://github.com/PMDevSolutions/Flavian/commit/ee4771d8e01f00fd3e6b32217a78752a230668a9)), closes [#226](https://github.com/PMDevSolutions/Flavian/issues/226)
+* **phpcs:** update the plugin README template to match the starter plugin ([b2e0a78](https://github.com/PMDevSolutions/Flavian/commit/b2e0a78921615e8ba776f53fa04cf39bf9b8622b)), closes [#226](https://github.com/PMDevSolutions/Flavian/issues/226)
+
 ## [2.3.0](https://github.com/PMDevSolutions/Flavian/compare/v2.2.8...v2.3.0) (2026-12-25)
 
 
